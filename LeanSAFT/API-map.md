@@ -1,16 +1,20 @@
 # Statistical associating fluid theory
 
-## Abstract
+## How to use this map
 
-Statistical associating fluid theory (SAFT) models the Helmholtz free energy of molecular fluids
-through reference-fluid, chain, and association contributions. A scientific API map should connect
-those formulas to the microscopic model, identify the assumptions used at each derivation step,
-and state which consequences can be proved. The foundation below follows the route from
-configurations and partition functions through interaction graphs and perturbation theory to a
-specified SAFT approximation. It includes first formalization tasks, substantial results already
-known in mathematical physics, and a proposed research objective concerning approximation error.
+Two questions guide the project. **What follows from a chosen equation of state?** The first route
+starts with molecular data and ends with a binary phase-equilibrium calculation. **How close is that
+equation to a specified microscopic fluid?** The second route starts with configurations and ends
+with an error estimate. The first route can proceed while the second is still open.
 
-## Reading the map
+- [Molecules, phases and thermodynamic derivatives](#molecules-and-phases)
+- [Soft-SAFT equations and limiting cases](#soft-saft-equations)
+- [Binary vapor–liquid equilibrium](#binary-vapor-liquid-equilibrium)
+- [Approximation and a small Physlib example](#approximation-and-a-small-physlib-example)
+- [Statistical mechanics and dependencies](#foundation-and-dependency-map)
+- [Key questions and conjectures](#key-questions-and-conjectures)
+
+Literature sources use braces such as {2}. Lean dependencies use square brackets such as [1].
 
 **Existing upstream** means a named definition or result was located in the pinned Physlib or
 Mathlib dependency. **Known result** means a cited mathematical or physical result whose relevant
@@ -24,46 +28,404 @@ The upstream references below were checked against the revisions in the current
 The [Execution](../Execution/) examples and [Input](../Input/) schema supply separate numerical
 and input checks. Each later implementation should link its theorem back to the relevant item.
 
-## Content (Alpha)
+## Molecules and phases
 
-### Helmholtz free energy and the existing SAFT entry point
+**TH-01. Scientific data and units.** These are requirements on the mathematics. The Lean
+representation, input schema and evaluation strategy remain design questions. Keep a molecular
+model distinct from one realization of its positions and orientations in SM-02.
 
-At fixed temperature, volume, and molecular amounts, the canonical ensemble {1} supplies a
-Helmholtz free energy. [1] For a pure fluid, write the reduced free energy per molecule as
-a = A/(N k_B T), with a = a^ideal + a^seg + a^chain + a^assoc for a specified SAFT recipe.
-This decomposition defines the approximation being used. Its statistical-mechanical justification
-depends on the reference model and the perturbation assumptions. {2} [TODO]
+| Object | Information needed | First consistency check |
+| --- | --- | --- |
+| Species and molecular model | Species identity, optional discrete segment graph, site labels, attachment geometry and allowed bonds | Each site belongs to its molecule. A site can have a direction. A segment can carry several sites. |
+| EOS parameter set | Model version, effective segment count, length, energy, association parameters, source, units and fit domain | Positive scales. Ethanol has two association sites and effective $m=1.740$. A fractional $m$ cannot index a discrete graph. |
+| Interactions | Unlike segment parameters, compatible site pairs, bond energies and volumes, reference correlations | Exchange symmetry where required. Specify forbidden pairs and any site multiplicities. |
+| Mixture and feed | Finite species index, parameter sets and mixing rules, overall amounts and composition | Consistent indices and units. The same species can occur in several phases. |
+| Homogeneous phase | Temperature, molecular number density, composition, EOS and any internal solution such as site fractions | Evaluate the domain and internal equations at this phase's own state. A phase label alone cannot select a density root. |
+| Phase split | Common conditions, phase amounts, homogeneous states and permitted competitors | Component balances, equilibrium, then a separate stability test. Permuting phase labels preserves the split. |
 
-Record a fitted reference equation or contact function as an additional approximation, with its
-coefficient source and applicability range. A theorem for the microscopic fluid and a derivative
-theorem for an encoded fit then have an explicit approximation link to establish.
-
-Pressure and chemical potentials follow from derivatives under their stated regularity and domain
-conditions. Coexistence additionally requires equilibrium and stability conditions, with the
-search domain specified. These derivative statements belong in
-[ThermoDerivatives](../ThermoDerivatives/). Their microscopic prerequisites belong in
-[PerturbationTheory](../PerturbationTheory/).
-
-A molecule of component i has M_i association sites. Given molecular density rho, mole fractions
-x_i, and finite bonding integrals Delta_ij^AB, the TPT1 model uses
+Use $k_B$ in J/K, $T>0$ in K, $V>0$ in m³ and particle amounts $N_i\ge 0$.
+For thermodynamic derivatives treat amounts as real variables. The finite partition function
+uses integer particle counts. With Avogadro constant $N_A$ and molar density $c$ in mol/m³,
 
 $$
-X_i^A = \frac{1}{1+\rho\sum_j x_j\sum_B X_j^B\Delta_{ij}^{AB}},
+N=\sum_i N_i>0,\qquad x_i=N_i/N,\qquad
+\sum_i x_i=1,\qquad \rho=N/V=N_A c,\qquad \beta=1/(k_BT).
+$$
+
+**TH-02. Derivatives of one extensive potential.** For a homogeneous, extensive differentiable
+model let $a=A/(Nk_BT)$, with fixed species parameters. One ideal reference uses positive
+thermal lengths $\Lambda_i(T)$ including the chosen internal standard states. Use the same
+reference in every phase. Set $0\log 0=0$ by continuity in the energy.
+
+$$
+a=a^{id}+a^r,\qquad
+a^{id}=\sum_i x_i[\log(\rho x_i\Lambda_i^3)-1],\qquad
+a^r=a^{seg}+a^{chain}+a^{assoc}.
+$$
+
+At interior compositions set $D_i a=\mathrm d_x a[e_i-x]$, a directional derivative tangent
+to the composition simplex. This avoids assigning independent variations to all mole fractions.
+Keeping the other amounts fixed gives $\partial x_j/\partial N_i=(\delta_{ij}-x_j)/N$.
+
+$$
+p=-\left(\frac{\partial A}{\partial V}\right)_{T,N_i}
+=\rho k_BT Z,\qquad
+Z=1+\rho\,\partial_\rho a^r,\qquad
+\frac{\mu_i}{k_BT}=\frac{1}{k_BT}\left(\frac{\partial A}{\partial N_i}\right)_{T,V,N_{j\ne i}}
+=a+Z+D_i a .
+$$
+
+$$
+g=\frac{A+pV}{N}=k_BT(a+Z)=\sum_i x_i\mu_i,\qquad
+\log\phi_i=a^r+\rho\,\partial_\rho a^r+D_i a^r-\log Z,\qquad f_i=x_i\phi_i p .
+$$
+
+The fugacity expression requires $Z>0$ and uses the ideal gas at the same $T,p,x$ as reference.
+Differentiate the composition dependence of the mixing rules and any implicit site solution.
+Check $\sum_i x_i D_i a=0$, the ideal limit $\phi_i=1$ and the pure limit $\mu=g$.
+On an isotherm of fixed composition with positive slope, test the mechanical response
+
+$$
+p_\rho=k_BT[1+2\rho a^r_\rho+\rho^2 a^r_{\rho\rho}],\qquad
+\kappa_T=\frac{1}{\rho p_\rho},\qquad
+|\hat\rho-\rho_0|\le\frac{|p(\hat\rho)-p_0|}{b}.
+$$
+
+Here $p_0$ is a fixed target pressure. The last inequality needs a root $p(\rho_0)=p_0$, both densities in the same interval and
+$p_\rho\ge b>0$ throughout it. Endpoint signs and continuity give existence. A spinodal
+with $p_\rho=0$ defeats this particular bound. These are **formalization targets** for
+[ThermoDerivatives](../ThermoDerivatives/).
+
+## Soft-SAFT equations
+
+**EOS-01. Hard-sphere check.** Start with Carnahan–Starling {10}. For spheres of diameter $d>0$
+and packing fraction $0\le\eta=\pi\rho d^3/6<1$, check the derivative and dilute limit.
+
+$$
+a^r_{CS}=\frac{4\eta-3\eta^2}{(1-\eta)^2},\qquad
+1+\eta\,\frac{d a^r_{CS}}{d\eta}
+=\frac{1+\eta+\eta^2-\eta^3}{(1-\eta)^3}=Z_{CS},\qquad Z_{CS}(0)=1.
+$$
+
+This is an independent reference test. The soft-SAFT recipe below already includes repulsion
+in the Lennard–Jones (LJ) reference. Adding the hard-sphere contribution again would double count it.
+
+**MIX-01. One-fluid approximation.** Use symmetric positive factors $\eta_{ij},\xi_{ij}$
+with unit diagonals, lengths $\sigma_i>0$, energies $\epsilon_i>0$ and $m_i>0$.
+The size factor here is unrelated to the packing fraction above. For the generalized
+Lorentz–Berthelot rules {11, Eqs. 2–3} and the segment-weighted convention of Julia's
+`vdw1f` function, define
+
+$$
+\sigma_{ij}=\eta_{ij}\frac{\sigma_i+\sigma_j}{2},\qquad
+\epsilon_{ij}=\xi_{ij}\sqrt{\epsilon_i\epsilon_j},\qquad
+\bar m=\sum_i x_i m_i,\qquad w_i=x_i m_i/\bar m,
+$$
+
+$$
+\bar\sigma^3=\sum_{ij}w_iw_j\sigma_{ij}^3,\qquad
+\bar\epsilon=\frac{\sum_{ij}w_iw_j\sigma_{ij}^3\epsilon_{ij}}{\bar\sigma^3},\qquad
+t=\frac{k_BT}{\bar\epsilon},\quad r=\rho\bar\sigma^3,\quad
+s=\bar m r,\quad p^*=\frac{p\bar\sigma^3}{\bar\epsilon}.
+$$
+
+The sums count ordered pairs. Check positive denominators, invariance under relabeling and
+recovery of the pure parameters at a simplex vertex. Each phase has its own reduced scales.
+**Match dimensional pressure and temperature across phases.** Comparing their reduced values
+directly can give a different equilibrium problem.
+
+**EOS-02. LJ reference.** The microscopic pair potential at distance $R>0$ is
+$u(R)=4\epsilon[(\sigma/R)^{12}-(\sigma/R)^6]$. The Johnson–Zollweg–Gubbins (JZG)
+correlation {12, Tables 5–7 and 10} approximates the thermodynamics of that fluid.
+For $t>0$, let $a_i(t),b_i(t)$ denote its tabulated coefficient functions and $D=e^{-3s^2}$.
+The residual Helmholtz energy per segment below is in units of $\bar\epsilon$.
+
+$$
+G_1=(1-D)/6,\qquad G_{j+1}=(2jG_j-Ds^{2j})/6,\qquad
+U(t,s)=\sum_{i=1}^8 a_i(t)\frac{s^i}{i}+\sum_{j=1}^6 b_j(t)G_j .
+$$
+
+$$
+p^*_{LJ}=st+\sum_{i=1}^8 a_i(t)s^{i+1}
++D\sum_{j=1}^6 b_j(t)s^{2j+1},\qquad
+a^{seg}=\bar m\,U/t,\qquad s^2 U_s=p^*_{LJ}-st .
+$$
+
+For transcription, let $q_1,\ldots,q_{32}$ be the fitted constants in Table 10 of {12}.
+The two coefficient vectors in the review convention are
+
+$$
+\begin{aligned}
+a_1&=q_1t+q_2\sqrt t+q_3+q_4/t+q_5/t^2,&
+a_2&=q_6t+q_7+q_8/t+q_9/t^2,\\
+a_3&=q_{10}t+q_{11}+q_{12}/t,& a_4&=q_{13},\\
+a_5&=q_{14}/t+q_{15}/t^2,&a_6&=q_{16}/t,\\
+a_7&=q_{17}/t+q_{18}/t^2,&a_8&=q_{19}/t^2 .
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+b_1&=q_{20}/t^2+q_{21}/t^3,&b_2&=q_{22}/t^2+q_{23}/t^4,\\
+b_3&=q_{24}/t^2+q_{25}/t^3,&b_4&=q_{26}/t^2+q_{27}/t^4,\\
+b_5&=q_{28}/t^2+q_{29}/t^3,&b_6&=q_{30}/t^2+q_{31}/t^3+q_{32}/t^4 .
+\end{aligned}
+$$
+
+Prove $G'_j=Ds^{2j-1}$ by induction, then
+recover the residual pressure. Record the fit range separately from algebraic well-definedness.
+
+**EOS-03. Chain formation.** Use the raw tangent-contact fit {13, Eq. 9 and Table 1}
+and the one-fluid chain convention {14, Eq. 4}. Require $g_c>0$ throughout a proof interval.
+
+$$
+g_c(t,s)=1+\sum_{i=1}^5\sum_{j=0}^4 c_{ij}s^i t^{-j},\qquad
+a^{chain}=(1-\bar m)\log g_c,\qquad
+Z_{chain}=(1-\bar m)s\,\frac{\partial_s g_c}{g_c}.
+$$
+
+At $\bar m=1$ the chain term vanishes. The review code and Julia agree on the coefficients.
+Two contact entries (printed indices 4,5 and 5,2) still need visual verification against the
+original table. Preserve the coefficient version in any certificate.
+
+**WT-01. Association.** For each species use a finite set of individual sites $S_i$.
+Let $X_i^A$ be the unbonded fraction at site $A$. Use finite nonnegative strengths
+$\Delta_{ij}^{AB}$ in volume units, zero for forbidden bonds. If sites are grouped by type,
+insert multiplicities in both sums. A reference construction integrates a bond Mayer factor
+against a specified pair correlation, with normalized orientations as in SM-05.
+
+$$
+\Delta_{ij}^{AB}=\int g_{ij}^{ref}(1,2)
+\left[e^{-\beta u_{ij}^{AB}(1,2)}-1\right]\,d^3R\,d\nu_i\,d\nu_j .
+$$
+
+This choice requires the reference model, patch geometry and factorization assumptions of
+WT-02. The adopted TPT1 equations {2,3} are
+
+$$
+X_i^A=\left(1+\rho\sum_j x_j\sum_{B\in S_j} X_j^B\Delta_{ij}^{AB}\right)^{-1},
 \qquad
-a^{assoc}=\sum_i x_i\sum_A\left(\log X_i^A-X_i^A/2+1/2\right).
+a^{assoc}=\sum_i x_i\sum_{A\in S_i}\left(\log X_i^A-\frac{X_i^A}{2}+\frac12\right).
 $$
 
-These equations are a **model approximation** derived through Wertheim's framework. {2,3}
-**Formalization target WT-01** starts with the symmetric two-site case. For K >= 0, prove a unique
-physical solution X in (0,1] to X + K X^2 = 1, including K = 0, then derive the association energy
-and its density derivative. For a general site network, state the active components, reciprocity,
-positivity, and regularity hypotheses before proposing existence, uniqueness, or differentiability
-theorems. [TODO] Solving the adopted mass-action equations and justifying them from a microscopic
-fluid are separate proof obligations.
+For pure ethanol use one site of each kind and only reciprocal cross-bonding. In the
+[external review implementation](https://github.com/ismailalkhatib44-del/LeanSAFT-ethanol-review/blob/codex/ethanol-review/LeanSAFT/AssociationEvaluation.lean)
+the fitted integral and coupling are
 
-### Foundation and dependency map
+$$
+I(t,s)=\frac{1}{38400}\sum_{i,j=0}^4 B_{ij}s^i t^j,\qquad
+C=4\pi\frac{\kappa}{\sigma^3}\left(e^{\epsilon_{HB}/(k_BT)}-1\right),\qquad
+K=\rho\Delta=r C I(t,mr).
+$$
 
-The arrows trace the scientific route and planned connections. A microscopic bond model must be
+Here $\kappa$ is a volume. This normalization belongs to the encoded fit. Require $K\ge0$.
+Subtract the two balances $X_A+KX_AX_B=X_B+KX_AX_B=1$ and solve on $(0,1]$.
+
+$$
+X_A=X_B=X=\frac{2}{1+\sqrt{1+4K}},\qquad
+a^{assoc}=2\log X-X+1,\qquad
+\partial_r a^{assoc}=-X^2 C(I+sI_s).
+$$
+
+For $K=0$ recover $X=1$ and zero association energy. For general networks write the balances
+as $H(X,T,\rho,x)=0$. A differentiable local solution needs, for example, a continuously
+differentiable $H$ and invertible site Jacobian $H_X$. Then $H_X X_q=-H_q$ for a state
+coordinate $q$. Global existence and uniqueness need their own argument.
+
+**EOS-04. Assemble and check.** At fixed temperature and composition the complete pressure is
+
+$$
+p^*=rt+(p^*_{LJ}-st)+rt Z_{chain}+tr^2\partial_r a^{assoc}.
+$$
+
+The ideal term counts molecules once. An empty site set removes association. With one segment
+and no sites the LJ pressure is recovered. The
+[ethanol certificate](https://github.com/ismailalkhatib44-del/LeanSAFT-ethanol-review/blob/codex/ethanol-review/LeanSAFT/EthanolSaturation.lean)
+uses $310.5$ K, $t=3105/2348$, $m=1.740$, $\sigma=3.635$ Å, $\epsilon/k_B=234.8$ K,
+$\epsilon_{HB}/k_B=3387$ K and $\kappa=2641$ Å³ {15, Table 4.10}. It checks one
+equal-Gibbs pressure in $[0.0002297,0.0002307]$ in reduced units on the specified vapor and
+liquid windows. Its scope excludes global competition outside those windows. Porting these
+definitions and proofs to this repository remains a separate task.
+
+## Binary vapor-liquid equilibrium
+
+**VLE-01. Fixed-temperature bubble point.** Choose species 1 as n-butane and species 2 as
+n-pentane. Use the Pàmies–Vega parameters {15, Table 4.1} and set both unlike factors to
+one as an illustrative baseline. Use the raw JZG and chain fits with crossover, association and
+polar terms off. No binary parameter has been fitted here.
+
+| Species | $m_i$ | $\sigma_i$ (Å) | $\epsilon_i/k_B$ (K) |
+| --- | ---: | ---: | ---: |
+| n-Butane | 2.134 | 3.871 | 237.7 |
+| n-Pentane | 2.497 | 3.901 | 246.6 |
+
+Fix $T=320$ K and liquid composition $x=(1/2,1/2)$. Seek $p>0$, $\rho_L>\rho_V>0$
+and $0<y_1<1$ with $y=(y_1,1-y_1)$. For a binary phase with first fraction $u$, the two
+composition terms in TH-02 reduce to $(1-u)\partial_u a$ and $-u\partial_u a$.
+Recompute MIX-01 at $x$ and at $y$. The four residuals to enclose are
+
+$$
+\begin{aligned}
+p(T,\rho_L,x)-p&=0, & p(T,\rho_V,y)-p&=0,\\
+\log(x_1\phi_1^L)-\log(y_1\phi_1^V)&=0, &
+\log(x_2\phi_2^L)-\log(y_2\phi_2^V)&=0 .
+\end{aligned}
+$$
+
+At common $T,p$ the last two equations express $\mu_i^L=\mu_i^V$ for each component.
+Equating the two average Gibbs energies would generally be wrong for different compositions.
+
+**Numerical proposal for review.** Julia SoftSAFTBackend 0.3.0-dev.2 returned
+$p=294515.41462$ Pa. The largest absolute log-fugacity residual was $8.47\times10^{-12}$
+before rounding. A separate evaluation of the displayed Helmholtz equations with complex-step
+derivatives reproduced the pressure within $0.001$ Pa. Both calculations use floating point.
+
+| Phase | n-Butane fraction | n-Pentane fraction | $c$ (mol/m³) | $s$ | $t$ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Liquid | 0.500000000 | 0.500000000 | 8788.746923 | 0.719838 | 1.319565 |
+| Vapor | 0.741209905 | 0.258790095 | 119.161033 | 0.009337 | 1.331748 |
+
+<details>
+<summary>Replay in the external Julia engine with SoftSAFTBackend available</summary>
+
+```julia
+using SoftSAFTBackend
+# make_model initializes the size and energy factors to unity.
+b = Component{Float64}(name="n-butane",m=2.134,sigma_A=3.871,epsilon_K=237.7,molecular_weight_g_mol=58.1222)
+c = Component{Float64}(name="n-pentane",m=2.497,sigma_A=3.901,epsilon_K=246.6,molecular_weight_g_mol=72.1488)
+model=make_model([b,c];options=SoftSAFTBackend.EosOptions{Float64}(eos_model="soft_saft",chain_cavity="blas_vega",crossover_mode="off"))
+q = bubble_pressure(model, 320.0, [0.5, 0.5];
+    pressure_guess=300000.0, initialK=[1.5, 0.5], tol=1e-10, maxiter=80)
+@assert q.status == "converged"
+@show q.p_Pa q.x q.y q.liquid.rho q.vapor.rho q.maxFugacityResidual
+```
+
+This external example requires the corresponding Julia engine. The four mathematical residuals
+above specify the test independently of the solver. No Julia dependency is required for Lean.
+
+</details>
+
+A first **formalization target** is existence and local uniqueness in a box around the
+proposal. Check all fit domains, ordered density windows, positive contact and compressibility
+factors, and enclose the full residual Jacobian. For instance, with dimensionless scaled
+coordinates, residual vector $F$, closed nonempty box $B$ and invertible matrix $M$, prove
+
+$$
+h(u)=u-MF(u),\qquad h(B)\subseteq B,\qquad
+\sup_{u\in B}\|I-M\,\mathrm dF(u)\|\le q<1 .
+$$
+
+Continuous differentiability on a neighborhood of the box makes this a contraction in a
+compatible norm. A fixed point is a zero of $F$ and the distance to it is at most
+$\|MF(u)\|/(1-q)$ for $u\in B$. This is a proposed certificate. No box has been proved here.
+
+**VLE-02. From a tie line to a flash.** At fixed $T,p$ and feed composition $z$, add the
+vapor fraction $\lambda$ and solve for both compositions. In a binary one material balance
+is independent. For the tie line above, choosing $\lambda=1/2$ constructs a feed with
+$z_1\simeq0.6206049524$. This is a balance check on the bubble solution.
+
+$$
+z_i=(1-\lambda)x_i+\lambda y_i,\qquad
+K_i=y_i/x_i=\phi_i^L/\phi_i^V,\qquad
+\sum_i\frac{z_i(K_i-1)}{1+\lambda(K_i-1)}=0.
+$$
+
+For fixed positive $K_i$ the derivative of the last sum is
+$-\sum_i z_i(K_i-1)^2/[1+\lambda(K_i-1)]^2$. It is strictly negative if an active
+component has $K_i\ne1$. Endpoint signs then decide whether an interior root exists.
+This scalar uniqueness argument holds for fixed ratios. In the full EOS problem the ratios
+depend on the unknown phases. Handle vanishing phases, absent species, azeotropes and critical
+coalescence separately. For a pure fluid the balances do not determine the vapor fraction at saturation.
+
+**VLE-03. Global stability within a stated domain.** Fix $T,p$ and a class of allowed
+homogeneous states, including every permitted density branch and boundary composition.
+For each admissible split with phase fractions $\lambda_\alpha$ and compositions $w^\alpha$,
+
+$$
+\lambda_\alpha\ge0,\qquad \sum_\alpha\lambda_\alpha=1,\qquad
+\sum_\alpha\lambda_\alpha w^\alpha=z,\qquad
+g_{split}=\sum_\alpha\lambda_\alpha g_\alpha .
+$$
+
+A sufficient certificate is a common vector $\mu^\star$ giving equality for each proposed
+phase and a supporting plane for every allowed trial state $b$ {16}.
+
+$$
+g_b-w^b\cdot\mu^\star\ge0
+\quad\Longrightarrow\quad
+g_{split}\ge z\cdot\mu^\star=g_{candidate}.
+$$
+
+Multiply the trial inequalities by their phase fractions and use the feed balance. The difficult step is verifying the inequality over
+the entire declared domain. Include single phases and competing liquid branches. Use limiting
+energies and one-sided optimality conditions at absent components. Positive density slopes alone
+test only mechanical stability. The binary calculation above has no global stability certificate.
+
+## Approximation and a small Physlib example
+
+**AP-01. What does an error claim mean?** Fix a state space, domain $D$, physical units, a
+reference quantity $f$, an approximation $\tilde f$ and a nonnegative error function $E_0$.
+The first proposition to discuss with Physlib is the ordinary pointwise inequality
+
+$$
+\forall u\in D,\qquad |f(u)-\tilde f(u)|\le E_0(u).
+$$
+
+State separately which derivatives exist and which norms and coordinates are used. On a
+common domain, bounds add by the triangle inequality. A downstream Lipschitz map with constant
+$L$ multiplies the bound by $L$ if both values lie in its domain. Relative bounds require a
+nonzero reference. An asymptotic order needs a limit, and a usable finite bound needs constants.
+
+| Source of discrepancy | What needs evidence |
+| --- | --- |
+| Microscopic fluid to TPT1 | Control of omitted correlations or diagrams for the chosen model and state domain |
+| Reference and contact fits | Data, coefficient versions, fit range and independent bounds if claimed. Sample residuals describe only the sample. |
+| Encoded real equations to their solution | Existence, branch selection, uniqueness scope and residual-to-state bounds |
+| Real evaluation to floating point | Enclosures or a rounding analysis for each operation if a certified numerical guarantee is required |
+
+For the same ideal reference and state, let $e=a^r-\tilde a^r$ with
+$|e|\le E_0$, $|\partial_\rho e|\le E_\rho$ and $|D_i e|\le E_i$.
+TH-02 gives the following exact implications.
+
+$$
+|p-\tilde p|\le k_BT\rho^2 E_\rho,\qquad
+|\mu_i-\tilde\mu_i|\le k_BT(E_0+\rho E_\rho+E_i).
+$$
+
+A bound on $|e|$ alone cannot supply the others. For example,
+$e_n(u)=\sin(n^2u)/n$ tends uniformly to zero but $e'_n(0)=n$.
+To control a pressure slope include second derivatives. To control a phase boundary also
+quantify how far the relevant equations are from singularity.
+
+**AP-02. Proposed Physlib pilot.** Start with the existing two-state ensemble [4] at energies
+$-h,+h$, $h\in\mathbb R$, and set $\theta=k_BT>0$. Its partition function gives
+
+$$
+Z_2=2\cosh(h/\theta),\qquad F(h)=-\theta\log Z_2,\qquad
+F_2(h)=F(0)-\frac{h^2}{2\theta}.
+$$
+
+Prove the quadratic response and a bound on its derivative. For all real $h$ the proposed
+estimates are
+
+$$
+0\le F(h)-F_2(h)\le\frac{h^4}{12\theta^3},\qquad
+|F'(h)-F_2'(h)|\le\frac{|h|^3}{3\theta^3}.
+$$
+
+For $v\ge0$, integrate $0\le 1-\tanh'(v)=\tanh^2(v)\le v^2$ once for the response
+and again for the energy. Extend by symmetry. Alternatively use Mathlib's Taylor remainder [5]
+for the absolute error and prove the sign separately. Check equality at $h=0$ and report the
+dimensionless regime $|h|/\theta\ll1$ where the approximation is useful.
+
+Ask the Physlib community whether a domain-indexed inequality and ordinary lemmas suffice,
+how to express physical units and derivative bounds, and where this example belongs. The first
+upstream proposal could contain just the two-state estimates and their physical interpretation.
+A generic abstraction should earn its place through reuse in PT-01. No upstream change is assumed.
+
+## Foundation and dependency map
+
+The arrows connect related tasks. They do not assert that every dependency has been proved. A microscopic bond model must be
 fixed before a statement about its exact free energy or approximation error has a meaning.
 
 ```mermaid
@@ -81,6 +443,22 @@ flowchart TD
     L --> R
     W --> R
     P --> F["DFT-01 constrained search and density functionals"]
+    H["TH-01 species and phase data"] --> T["TH-02 thermodynamic derivatives"]
+    H --> X["MIX-01 mixing rules"]
+    X --> J["EOS-02 LJ reference"]
+    J --> E["EOS-04 molecular pressure"]
+    Y["EOS-03 chain contact"] --> E
+    X --> Y
+    A --> E
+    T --> E
+    T --> S["EOS-01 hard-sphere check"]
+    E --> B["VLE-01 binary bubble point"]
+    B --> I["VLE-02 phase split"]
+    I --> Q["VLE-03 global stability"]
+    AP["AP-01 error bounds"] --> AT["AP-02 two-state pilot"]
+    AP --> R
+    AP --> U["RS-02 coexistence sensitivity"]
+    T --> U
 ```
 
 ### What is known and what must be justified
@@ -97,9 +475,16 @@ flowchart TD
 ### First formalization tasks
 
 **SM-01. Finite Gibbs variational principle.** Start with a nonempty finite set of allowed
-microstates, a finite real energy E on that set, and T > 0. Set beta = 1/(k_B T), Z = sum exp(-beta E),
-and P_eq = exp(-beta E)/Z. Prove Z > 0 and normalization. For every probability distribution Q,
-using the continuous extension of q log q at q = 0, prove
+microstates $\Omega$, a finite real energy $E$ on that set, and $T>0$. Define
+
+$$
+Z=\sum_{\omega\in\Omega}e^{-\beta E(\omega)},\quad
+P_{eq}(\omega)=e^{-\beta E(\omega)}/Z,\quad F_{eq}=-k_BT\log Z,\quad
+\mathcal F_T[Q]=\sum_{\omega\in\Omega}Q(\omega)[E(\omega)+k_BT\log Q(\omega)] .
+$$
+
+Prove $Z>0$ and normalization. For every probability distribution $Q$, with the continuous
+extension of $q\log q$ at zero, prove
 
 $$
 \mathcal F_T[Q]-F_{eq}=k_B T\,D_{KL}(Q\Vert P_{eq})\geq0.
@@ -126,7 +511,16 @@ target**. Adding an attractive dispersion reference requires its own stability b
 **SM-03. Finite-volume partition function.** Use the admissible configurations of SM-02.
 Define the configurational integral with the N! factor, length normalization, and orientation
 measure explicit. Handle hard-core exclusion with an admissibility indicator or an extended
-energy. For finite volume, stability gives an integrable upper bound on the Boltzmann weight.
+energy. For a container $\Lambda$, allowed set $\mathcal A_N$, thermal length
+$\ell_T$ and normalized orientation measure $\nu$, one normalization is
+
+$$
+Z_N=\frac{1}{N!\ell_T^{3N}}\int_{\mathcal A_N\subseteq(\Lambda\times\mathcal O)^N}
+e^{-\beta U_N}\prod_{i=1}^N d^3r_i\,d\nu(\omega_i),\qquad
+F_N=-k_BT\log Z_N .
+$$
+
+For finite volume, stability gives an integrable upper bound on the Boltzmann weight.
 Prove positive measure of a nonempty set of allowed configurations with finite energy to obtain
 Z_N > 0. Packing restrictions can make Z_N vanish, so specify the allowed N and container.
 State how kinetic and rotational factors enter the physical partition function.
@@ -156,13 +550,23 @@ $$
 
 The connection to the density expansion of pressure requires the corresponding convergence and
 inversion hypotheses. First check the hard-sphere limit and isolate a specified patch contribution.
+For hard spheres of diameter $d$, the overlap ball gives $B_2^{HS}=2\pi d^3/3$.
 Then compare this microscopic coefficient with the coefficient implied by the chosen TPT1
 formula. Any mismatch should be traced to the stated reference or bonding approximation.
 Integral certificates require a separate validated numerical method.
 
-**PT-01. Reference-fluid perturbation.** After SM-01, take energies E_lambda = E_0 + lambda V on
-the same finite microstate set. Prove F'(lambda) = expectation_lambda(V),
-F''(lambda) = -beta Var_lambda(V), and F(1) <= F(0) + expectation_0(V).
+**PT-01. Reference-fluid perturbation.** After SM-01, take $E_\lambda=E_0+\lambda W$ on a common
+finite microstate set. With $\langle\cdot\rangle_\lambda$ the associated Gibbs expectation, prove
+
+$$
+F'(\lambda)=\langle W\rangle_\lambda,\qquad
+F''(\lambda)=-\beta\operatorname{Var}_\lambda(W),\qquad
+0\le F(0)+\lambda\langle W\rangle_0-F(\lambda)
+\le\frac{\beta\lambda^2}{8}(\max W-\min W)^2 .
+$$
+
+The variance is at most one quarter of the squared range. Integrate twice and recover the
+Gibbs–Bogoliubov inequality at $\lambda=1$. This is a finite example of AP-01.
 These are **known results** with finite-sum proofs. For continuous fluids, add the required
 differentiation and integrability hypotheses, and the support conditions for a variational bound.
 A Barker-Henderson-style truncation subsequently needs bounds on the Taylor remainder and on any
@@ -172,7 +576,17 @@ approximate reference correlations. {9}
 
 **SM-06. Connected graphs and tree bounds.** Start with an exact finite identity for a specified
 partition scheme on connected graphs, following the Penrose construction. Its tree expression
-retains correction factors. Prove the partition property before the weighted identity. Then map
+retains correction factors. For labeled spanning trees $\tau$, let the edge intervals
+$[\tau,R(\tau)]$ partition the connected graphs $\mathcal C_N$ on a fixed nonempty vertex
+set. Expanding the optional edges gives
+
+$$
+\sum_{G\in\mathcal C_N}\prod_{e\in E(G)} f_e
+=\sum_{\tau}\left(\prod_{e\in E(\tau)}f_e\right)
+\prod_{e\in E(R(\tau))\setminus E(\tau)}(1+f_e).
+$$
+
+Prove the partition property before the weighted identity. Then map
 one published tree bound to the chosen stability assumptions. {5} Passing to the logarithm of a
 grand partition function requires a formal power-series argument or a domain of analytic
 convergence. The finite Mayer identity alone does not justify that passage.
@@ -183,6 +597,13 @@ interaction class, a consistent activity normalization, the admissible container
 bounds. The hard-sphere-plus-patch model includes orientations, so verify the extension from any
 theorem stated for position-only pair potentials. General Lennard-Jones stability is an additional
 theorem before applying such results to a soft reference. {4,5}
+
+For example, with the normalization in SM-03, a canonical target for admissible growing
+cubes $\Lambda_n$ and $N_n/|\Lambda_n|\to\rho>0$ is a finite sequence-independent limit
+
+$$
+a(T,\rho)=\lim_{n\to\infty}\frac{-\log Z_{N_n}(\Lambda_n,T)}{N_n}.
+$$
 
 The first analytic milestone is a published convergence bound with every constant and assumption
 represented in Lean. The longer milestone is a precise thermodynamic-limit theorem and the
@@ -202,41 +623,101 @@ resummation. Proving uniqueness of the resulting site fractions likewise address
 equations. The relation of the closure to the microscopic Gibbs distribution remains a separate
 theorem or approximation claim.
 
-### Where the research difficulty lies
+## Key questions and conjectures
 
-**RS-01. A controlled association approximation.** The proposed research question is whether
-one can give a useful, explicit bound between the exact free energy per molecule of the SM-02
-model and a completely specified TPT1 approximation on a stated temperature and density domain.
-A desired statement has the form
+**Which statements should we aim to express in Lean?** The three targets below have different
+mathematical status. A precise statement is a useful milestone even before its proof is feasible.
+
+| Target | Mathematics needed to state it | First result that could change the plan |
+| --- | --- | --- |
+| SM-07, a thermodynamic limit for a chosen patch fluid | Measurable positions and orientations, hard-core constraints, stable interactions, a sequence of growing containers and a common density limit | Verify the hypotheses of an existing limit theorem or exhibit a missing hypothesis. This is a literature formalization task. |
+| RS-01, a quantitative error for association | Two consistently normalized free energies, connected cluster integrals, inverse activity series and differentiability on a specified domain | Compute the first differing virial coefficient. A mismatch can refute a proposed error order. This is the central research question. |
+| RS-02, sensitivity of coexistence | Differentiable branch maps, common units, a norm and quantitative lower bounds on slopes or inverse Jacobians | Prove a conditional error bound on isolated branches. This uses established analysis. Its applicability depends on the EOS estimates. |
+
+**RS-01. A testable conjecture for a specified microscopic model.** Start with SM-02 in three
+dimensions. As a candidate, take diameter $d$, two antipodal patches $A,B$ with angular
+half-width $\pi/12$ and unlike bonds of depth $\epsilon>0$ for $d\le R<1.05d$ when both
+patches face the line of centers. Use normalized uniform orientations, zero energy otherwise
+outside the core, and allow rings. First check that the geometry enforces the bonding restrictions.
+Two neighbors in one cone would be at distance at most
+$0.05d+2(1.05d)\sin(\pi/12)<d$, violating the hard core.
+
+Compare the exact residual free energy with **exact hard-sphere reference plus TPT1**, using
+the exact hard-sphere pair correlation in WT-01. This deliberately isolates closure error from
+empirical fits. Use the same density and temperature for both descriptions. Write
+$u=\rho d^3$ and $e=a^r_{exact}-a^r_{TPT1}$. For $1\le\beta\epsilon\le2$, can we
+exhibit explicit $u_0>0$ and finite constants $C_0,C_1$ such that
 
 $$
-\left|a_{exact}(T,\rho)-a_{TPT1}(T,\rho)\right|\leq\varepsilon(T,\rho).
+0<u\le u_0\quad\Longrightarrow\quad
+|e|\le C_0u^2,\qquad |\partial_u e|\le C_1u \ ?
 $$
 
-Here both reduced free energies must use the same microscopic parameters and ideal-state
-normalization. Define the thermodynamic limit or finite-volume normalization on both sides.
-The function epsilon must have an explicit bound with a stated regime in which it is useful.
+This is a **candidate conjecture** for review. The interval and geometry are proposed test
+conditions. No novelty, optimal order or useful numerical range is established. The first
+falsification test uses the virial expansion at fixed temperature.
 
-This is a **research objective**. Its novelty and feasibility need a targeted literature audit.
-A first attempt should use a restricted model and a domain supported by a convergent expansion.
-The proof would need quantitative control of omitted diagrams, association loops, steric
-correlations between bonds, and any approximate reference functions. Published extensions that
-include double bonding demonstrate why the selected diagram class matters. {8}
+$$
+Z=1+B_2\rho+B_3\rho^2+\cdots,\qquad
+a^r=B_2\rho+\tfrac12 B_3\rho^2+\cdots .
+$$
 
-Useful intermediate outcomes include a rigorous bound at a fixed order in activity, an exact
-low-order coefficient that the closure misses, or a counterexample to a proposed hypothesis.
-A free-energy bound alone supplies no derivative error bound. Pressure and chemical-potential
-guarantees need control of differentiated remainders. Extending a result to dense-liquid
-coexistence additionally needs quantitative control of phase branches and their conditioning.
+In the symmetric case $K=\rho\Delta(\rho)$, WT-01 gives
+$\partial_\rho a^{assoc}(0)=-\Delta(0)$. Check whether
+$B_2^{exact}=B_2^{HS}-\Delta(0)$ by integrating both directed patch choices with the
+factor $1/2$ in SM-05. A mismatch rules out the stated quadratic bound. If they agree,
+compare the third coefficients and bound both remaining series and their differentiated
+tails. Agreement at finitely many orders alone cannot produce explicit constants.
+Separate low-activity convergence, inversion to density, control of the reference correlations
+and any reorganization of the graph series. A counterexample or a substantially narrower
+domain would also be useful. Double-bond extensions {8} illustrate the importance of the
+diagram class. Audit the literature before making a research claim.
+
+**RS-02. What would an EOS error imply for saturation?** Take two pure-fluid EOSs at the
+same $T$ with consistently normalized chemical potentials on common isolated vapor and
+liquid branches over a pressure interval $J$. Define $H(p)=\mu_V(p)-\mu_L(p)$ and
+$\tilde H$ analogously, evaluated at each model's own pressure roots. Assume both have
+zeros in $J$ and differentiable branches with positive densities. For the first model,
+
+$$
+H'(p)=\frac{1}{\rho_V(p)}-\frac{1}{\rho_L(p)}\ge b>0,\qquad
+\sup_{p\in J}|H(p)-\tilde H(p)|\le\delta
+\quad\Longrightarrow\quad |p_{sat}-\tilde p_{sat}|\le\delta/b .
+$$
+
+The derivative follows from $d\mu=dp/\rho$ along an isotherm. Apply the mean value theorem
+between the zeros. For branch $j$, suppose both densities lie in the same window,
+$p_{j,\rho}\ge b_j>0$ throughout it and the two pressure functions differ by at most
+$\delta_j$ there. Then
+
+$$
+|\rho_j(p_{sat})-\tilde\rho_j(\tilde p_{sat})|
+\le(\delta_j+\delta/b)/b_j .
+$$
+
+Prove the branch hypotheses and the gap estimate independently. AP-01 controls errors at
+a common state, so moving to different roots costs a further density or potential estimate.
+As phases coalesce the lower bound on the volume gap can vanish. RS-01 concerns dilute
+states and supplies no dense-liquid estimate. Global phase selection adds VLE-03.
 
 **DFT-01. Connection to spatial fluids.** After SM-01, first prove a finite ideal-gas wall example
-in which the grand-potential gap is the relative entropy of density measures. Then map the
+on accessible cells with equilibrium populations $n_j^\star>0$ and trial populations
+$n_j\ge0$. Exclude forbidden cells or require zero population there. In the same temperature
+and external field, the ideal grand-potential gap takes the form
+
+$$
+\beta(\Omega[n]-\Omega[n^\star])=
+\sum_j\left[n_j\log(n_j/n_j^\star)-n_j+n_j^\star\right]\ge0 .
+$$
+
+Use the limit at zero. The linear terms matter because the total populations can differ.
+Then map the
 constrained-search definition of the exact interacting intrinsic functional and its
 representability conditions. {6,7} An approximate SAFT-based functional needs separate
 justification for its spatial closure and pair correlations. This branch gives a later
 application of the same probability and free-energy foundation.
 
-### Term-combination rules supported by the foundation
+## Term-combination rules supported by the foundation
 
 For each term, record its reference measure, molecular and segment density conventions, interaction
 contributions already counted, required reference correlations, domain, and derivation assumptions.
@@ -250,10 +731,13 @@ distinct from the mixing rules that define unlike-species parameters. A candidat
 well-formedness, approximation justification, and agreement with simulation or experiment are
 separate claims to record.
 
-### Proposed implementation order and review
+## Proposed implementation order and review
 
-First formalize SM-01, SM-04, and WT-01 as small theorem statements with exact examples. Next
-develop SM-02/03/05 and PT-01, then the analytic and resummation work in SM-06/07 and WT-02.
+Start with TH-02 and EOS-01 for the derivative convention, WT-01 for association, and SM-01
+and SM-04 for the statistical foundations. In parallel, discuss AP-02 with Physlib. The first
+mixture milestone is MIX-01 and the binary TH-02 identities, followed by a validated VLE-01
+box for the 320 K example. Defer global mixture stability until its competitor set is explicit. Next
+develop SM-02, SM-03, SM-05 and PT-01, then the analytic and resummation work in SM-06, SM-07 and WT-02.
 WT-01 can reuse the symmetric two-site proof from the external review implementation after its
 definitions have been matched to this repository.
 Use the external ethanol review certificate as evidence that numerical proposals can be checked
@@ -274,6 +758,10 @@ established research result separately.
    including integral_llr_add_sub_measure_univ_nonneg and klDiv_eq_zero_iff.
 3. [Mathlib finite graph definitions](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Combinatorics/SimpleGraph/Basic.lean).
    These definitions supply graph objects. The weighted identities above remain proposed tasks.
+4. [Physlib two-state canonical ensemble](https://github.com/leanprover-community/physlib/blob/4e2182f2b6f0a54207a2fa62002c264217f875d6/Physlib/StatisticalMechanics/CanonicalEnsemble/TwoState.lean),
+   especially `twoState_partitionFunction_apply_eq_cosh`.
+5. [Mathlib Taylor estimates](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Calculus/Taylor.lean),
+   including `taylor_mean_remainder_lagrange` and `exists_taylor_mean_remainder_bound`.
 
 ## References
 
@@ -311,4 +799,21 @@ established research result separately.
 9. J. A. Barker and D. Henderson,
    [Perturbation Theory and Equation of State for Fluids. II. A Successful Theory of Liquids](https://doi.org/10.1063/1.1701689),
    J. Chem. Phys. 47 (1967) 4714–4721.
-
+10. N. F. Carnahan and K. E. Starling,
+    [Equation of State for Nonattracting Rigid Spheres](https://doi.org/10.1063/1.1672048) (1969).
+11. [Thermodynamic Characterization of Gas Mixtures for Non-Thermal Plasma CO₂ Conversion Applications with Soft-SAFT](https://doi.org/10.1021/acs.jced.3c00131),
+    Eqs. 2–3 for the unlike diameter and energy factors.
+12. J. K. Johnson, J. A. Zollweg and K. E. Gubbins,
+    [The Lennard-Jones equation of state revisited](https://doi.org/10.1080/00268979300100411) (1993).
+    For the numerical coefficient convention see the review implementation of
+    [JZG](https://github.com/ismailalkhatib44-del/LeanSAFT-ethanol-review/blob/codex/ethanol-review/LeanSAFT/Evaluation.lean).
+13. J. K. Johnson, E. A. Müller and K. E. Gubbins,
+    [Equation of State for Lennard-Jones Chains](https://doi.org/10.1021/j100076a028) (1994).
+    The [encoded contact table](https://github.com/ismailalkhatib44-del/LeanSAFT-ethanol-review/blob/codex/ethanol-review/LeanSAFT/ChainEvaluation.lean)
+    uses inverse-temperature powers starting at zero.
+14. C. G. Albà, L. F. Vega and F. Llovell,
+    [A consistent thermodynamic molecular model of n-hydrofluoroolefins and blends for refrigeration applications](https://doi.org/10.1016/j.ijrefrig.2020.01.008), Eq. 4.
+15. J. C. Pàmies, [doctoral thesis](https://tesisenred.net/bitstream/handle/10803/8522/thesis_Josep_Pamies.pdf?isAllowed=y&sequence=1),
+    Tables 4.1 and 4.10 for the parameter sets used here.
+16. M. L. Michelsen,
+    [The isothermal flash problem. Part I. Stability](https://doi.org/10.1016/0378-3812(82)85001-2) (1982).
