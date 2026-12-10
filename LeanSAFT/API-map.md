@@ -159,10 +159,10 @@ zero as $\rho\to0$ at fixed $T$ and $x$. State that as a hypothesis. Without it 
 is fixed only up to a function of temperature. A species that dissociates on dilution, counted
 in undissociated units, has no such reference.
 
-**Two layers.** The first-column definitions, the Maxwell relation
-$(\partial S/\partial V)_T=(\partial p/\partial T)_V$ and the identities for $C_p$, $K_S$,
-$\alpha_p$, $v_s$ and $\mu_{JT}$ in terms of $(T,V)$ derivatives of $A$ hold for any $A$ that
-is twice continuously differentiable at the state, under nondegeneracy hypotheses such as
+**Two layers.** The first-column definitions, the identities for $C_p$, $K_S$, $\alpha_p$,
+$v_s$ and $\mu_{JT}$ in terms of $(T,V)$ derivatives of $A$, and the Maxwell relation
+$(\partial S/\partial V)_T=(\partial p/\partial T)_V$ hold for any $A$ that is twice
+continuously differentiable at the state, under nondegeneracy hypotheses such as
 $(\partial p/\partial V)_T\ne0$. They assume no ideal reference, no extensivity and no
 particular substance, so they also describe an Einstein or Debye crystal. Hypotheses in this
 layer describe the regularity of the state and never the substance. It is a candidate for
