@@ -96,6 +96,67 @@ $p_\rho\ge b>0$ throughout it. Endpoint signs and continuity give existence. A s
 with $p_\rho=0$ defeats this particular bound. These are **formalization targets** for
 [ThermoDerivatives](../ThermoDerivatives/).
 
+**TH-03. Calculus behind the derivatives.** TH-02 rests on four facts about partial derivatives
+that hold for any differentiable model and make no reference to SAFT. State each with smoothness
+assumed at the state only. $\log V$ and $1/V$ are not smooth at $V=0$, so a hypothesis of
+smoothness on the whole space excludes even the ideal gas. Write $\partial_v f$ for the
+derivative of $f$ along a direction $v$ of a real normed space.
+
+$$
+\partial_w\partial_v f(u)=\partial_v\partial_w f(u)
+\quad\text{for } f \text{ of class } C^2 \text{ at } u,
+\qquad
+\mathrm dA=-S\,\mathrm dT-p\,\mathrm dV+\sum_i\mu_i\,\mathrm dN_i .
+$$
+
+With $u=(T,V,N)$ and coordinate directions, the first identity gives every Maxwell relation.
+Two of the three below differentiate in the amounts, which form a vector variable. A lemma for
+functions of two real variables therefore covers only the first.
+
+$$
+\left(\frac{\partial S}{\partial V}\right)_{T,N}
+=\left(\frac{\partial p}{\partial T}\right)_{V,N},\qquad
+\left(\frac{\partial\mu_i}{\partial V}\right)_{T,N}
+=-\left(\frac{\partial p}{\partial N_i}\right)_{T,V,N_{j\ne i}},\qquad
+\left(\frac{\partial\mu_i}{\partial N_j}\right)_{T,V}
+=\left(\frac{\partial\mu_j}{\partial N_i}\right)_{T,V}.
+$$
+
+Properties at constant pressure, entropy or enthalpy need the derivative of one state function
+against another at constant a third. On a two-variable slice $(x,y)$ of the state, define it by
+Jacobians.
+
+$$
+\left(\frac{\partial f}{\partial g}\right)_h
+=\frac{\partial(f,h)}{\partial(x,y)}\bigg/\frac{\partial(g,h)}{\partial(x,y)},\qquad
+\frac{\partial(f,g)}{\partial(x,y)}=f_xg_y-f_yg_x,\qquad
+\left(\frac{\partial f}{\partial g}\right)_h\left(\frac{\partial g}{\partial h}\right)_f
+\left(\frac{\partial h}{\partial f}\right)_g=-1 .
+$$
+
+| Item | Upstream at the pinned revisions | Task |
+| --- | --- | --- |
+| 1. Directional derivatives commute at a point | **Existing upstream** in part. Mathlib proves symmetry of the second derivative at a point. [6] Physlib's curried form assumes $C^2$ everywhere. [7] Physlib derives the directional form afresh in eight places, [7,8] among them. | **Formalization target.** The directional form above, then curried and scalar corollaries. |
+| 2. Partials of a $C^{m+1}$ function are $C^m$ at a point | Mathlib has this for the Fréchet derivative. Physlib's versions for slices of a curried function assume $C^2$ everywhere. [7] | **Formalization target.** Slice versions at a point. Since $p$ and $S$ are already derivatives of $A$, every second-derivative property needs this. |
+| 3. Total differential in three arguments | Physlib splits the derivative over two of three arguments. [8] | **Formalization target.** The full splitting over $(T,V,N)$. |
+| 4. Derivative at constant $h$ | None located. Mathlib supplies the bivariate implicit function. [9] | **Formalization target.** Prove that it is the rate of $f$ against $g$ along a level curve of $h$, that such a curve parametrized by $g$ exists when $\partial(g,h)/\partial(x,y)\ne0$, and the reciprocal, chain and triple-product rules. |
+
+As acceptance checks, the ideal-gas term of TH-02 must satisfy every hypothesis at each interior
+state, and $(\partial f/\partial x)_y$ must reduce to $f_x$. A review sketch of items 1 to 3,
+including the second Maxwell relation above, compiled against the pinned Mathlib. It is not part
+of this repository.
+
+**Where this lives.** Items 1 to 3 fill gaps in Physlib's mathematics section, and item 1 a gap
+in Mathlib. Item 4 is new. Two routes are open. Build them in
+[ThermoDerivatives](../ThermoDerivatives/) and offer them upstream later, or contribute them
+first and build on the result. Stating items 1 to 3 for general normed spaces, with hypotheses
+at a point, keeps both open: the same statements serve the mixture identities here and could move
+upstream unchanged. Physlib's draft
+[thermodynamics foundation](https://github.com/leanprover-community/physlib/pull/1365) derives
+the partials of $S(U,V,N)$, their total differential and Euler's relation by hand for one
+function, so items 2 and 3 should be coordinated with it before any proposal. No upstream
+change is assumed.
+
 ## Soft-SAFT equations
 
 **EOS-01. Hard-sphere check.** Start with Carnahan–Starling {10}. For spheres of diameter $d>0$
@@ -444,6 +505,7 @@ flowchart TD
     W --> R
     P --> F["DFT-01 constrained search and density functionals"]
     H["TH-01 species and phase data"] --> T["TH-02 thermodynamic derivatives"]
+    K["TH-03 calculus of partial derivatives"] --> T
     H --> X["MIX-01 mixing rules"]
     X --> J["EOS-02 LJ reference"]
     J --> E["EOS-04 molecular pressure"]
@@ -467,6 +529,7 @@ flowchart TD
 | --- | --- | --- |
 | Ensembles and free energy | Physlib defines canonical ensembles, Boltzmann measures, and Helmholtz free energy, with associated thermodynamic results. [1] | Reuse the existing normalization and temperature conventions, then state the hypotheses needed by a molecular model. |
 | Relative entropy | Mathlib has Gibbs' inequality and the zero-divergence criterion for finite measures. [2] | Connect the probability result to a finite Gibbs free-energy identity in SM-01. |
+| Partial derivatives | Mathlib proves symmetry of the second derivative at a point and a bivariate implicit function theorem. Physlib has curried and product forms for functions smooth everywhere. [6,7,8,9] | State the forms TH-02 uses at a point in TH-03, for a vector of amounts as well as for real variables. |
 | Stable short-range fluids | Rigorous thermodynamic-limit results exist under suitable stability, decay, boundary, and state hypotheses. {4} | Select a precise theorem and ensemble for SM-07. A finite-volume definition alone leaves this limit to be proved. |
 | Mayer and virial expansions | Known convergence bounds for stable, tempered pair potentials use graph identities and tree bounds. {5} | Formalize the finite graph algebra first, then the analytic bounds for a chosen interaction class. |
 | Wertheim TPT1 | The published construction provides association and chain approximations with specified bonding and reference-correlation assumptions. {2,3} | Record each exact identity and each approximation in WT-02. A closed expression for TPT1 leaves its accuracy against the microscopic model to be established. |
@@ -736,7 +799,9 @@ separate claims to record.
 Start with TH-02 and EOS-01 for the derivative convention, WT-01 for association, and SM-01
 and SM-04 for the statistical foundations. In parallel, discuss AP-02 with Physlib. The first
 mixture milestone is MIX-01 and the binary TH-02 identities, followed by a validated VLE-01
-box for the 320 K example. Defer global mixture stability until its competitor set is explicit. Next
+box for the 320 K example. Items 1 and 2 of TH-03 come before those binary identities, which
+differentiate in the amounts. Whether TH-03 is built here first or contributed to Physlib first
+is undecided. Defer global mixture stability until its competitor set is explicit. Next
 develop SM-02, SM-03, SM-05 and PT-01, then the analytic and resummation work in SM-06, SM-07 and WT-02.
 WT-01 can reuse the symmetric two-site proof from the external review implementation after its
 definitions have been matched to this repository.
@@ -762,6 +827,14 @@ established research result separately.
    especially `twoState_partitionFunction_apply_eq_cosh`.
 5. [Mathlib Taylor estimates](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Calculus/Taylor.lean),
    including `taylor_mean_remainder_lagrange` and `exists_taylor_mean_remainder_bound`.
+6. [Mathlib symmetric second derivative](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Calculus/FDeriv/Symmetric.lean),
+   particularly `ContDiffAt.isSymmSndFDerivAt`.
+7. [Physlib curried derivatives](https://github.com/leanprover-community/physlib/blob/4e2182f2b6f0a54207a2fa62002c264217f875d6/Physlib/Mathematics/ForMathlib/FDerivCurry.lean),
+   including `fderiv_swap` and the `fderiv_uncurry_differentiable_fst` family.
+8. [Physlib partial derivatives on products](https://github.com/leanprover-community/physlib/blob/4e2182f2b6f0a54207a2fa62002c264217f875d6/Physlib/Mathematics/Calculus/PartialDerivatives.lean),
+   including `fderiv_apply_zero_prod` and `deriv_fderiv_apply_comm`.
+9. [Mathlib bivariate implicit function](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Calculus/ImplicitFunction/Bivariate.lean),
+   particularly `implicitFunctionOfBivariate`.
 
 ## References
 
