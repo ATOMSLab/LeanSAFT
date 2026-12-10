@@ -96,6 +96,97 @@ $p_\rho\ge b>0$ throughout it. Endpoint signs and continuity give existence. A s
 with $p_\rho=0$ defeats this particular bound. These are **formalization targets** for
 [ThermoDerivatives](../ThermoDerivatives/).
 
+**One definition per property.** Define each property once, by its meaning, on the extensive
+potential $A(T,V,N)$. This is the only basis in which $\mu_i$ is a derivative and not a formula,
+and it applies to any system with a Helmholtz energy, including a crystal that has no dilute-gas
+limit. State each working equation as a theorem about the reduced form $A=Nk_BT\,a(T,N/V,x)$,
+in the variables $(T,\rho,x)$ that SAFT, MIX-01 and the [Input](../Input/) schema use. Add no
+second definition in another basis and no molar twin: a molar quantity appears in a statement
+as $U/N$. For a closed system $N$ is a fixed parameter. Only $\mu_i$ differentiates in it.
+
+Reference equations of state write the same relations in $\delta=\rho/\rho_c$ and
+$\tau=T_c/T$ {17, 18}. Only scale-free operators occur,
+
+$$
+\delta\,\partial_\delta=\rho\,\partial_\rho,\qquad
+\tau\,\partial_\tau=-T\,\partial_T,\qquad
+\tau^2\partial_\tau^2=T^2\partial_T^2+2T\,\partial_T,
+$$
+
+so the critical constants cancel and no $(\tau,\delta)$ layer is proposed.
+
+**Property catalogue.** At fixed composition write $a_T=\partial_Ta$,
+$a^r_\rho=\partial_\rho a^r$ and so on, with $a$ the complete reduced energy, ideal part
+included. Besides $p_\rho$ above set
+
+$$
+p_T=\left(\frac{\partial p}{\partial T}\right)_{\rho}
+=\rho k_B[1+\rho a^r_\rho+\rho T a^r_{\rho T}],\qquad
+\varrho=\rho\sum_i x_iM_i/N_A ,
+$$
+
+where $M_i$ are molar masses and $\varrho$ is the mass density. The rows follow
+{17, Eqs. 56–78} and {18, Eqs. 27–47}, which list the same relations.
+
+| Property | Definition on $A(T,V,N)$ | Working equation in $(T,\rho)$ | {17} / {18} |
+| --- | --- | --- | --- |
+| Pressure | $p=-(\partial A/\partial V)_{T,N}$ | $p=\rho k_BT(1+\rho a^r_\rho)$ | 56 / 27 |
+| Entropy | $S=-(\partial A/\partial T)_{V,N}$ | $S/(Nk_B)=-a-Ta_T$ | 60 / 30 |
+| Internal energy | $U=A+TS$ | $U/(Nk_BT)=-Ta_T$ | 58 / 28 |
+| Enthalpy | $H=U+pV$ | $H/(Nk_BT)=-Ta_T+Z$ | 59 / 29 |
+| Gibbs energy | $G=A+pV$ | $G/(Nk_BT)=a+Z$ | 61 / 31 |
+| Isochoric heat capacity | $C_V=(\partial U/\partial T)_{V,N}$ | $C_V/(Nk_B)=-2Ta_T-T^2a_{TT}$ | 62 / 32 |
+| Isobaric heat capacity | $C_p=(\partial H/\partial T)_{p,N}$ | $C_p=C_V+TV\alpha_p^2K_T$ | 63 / 33 |
+| Isothermal compressibility and bulk modulus | $\kappa_T=-(\partial V/\partial p)_{T,N}/V$, $K_T=1/\kappa_T$ | $K_T=\rho p_\rho$ | 77, 78 / 46, 47 |
+| Isentropic compressibility and bulk modulus | $\kappa_S=-(\partial V/\partial p)_{S,N}/V$, $K_S=1/\kappa_S$ | $K_S=K_TC_p/C_V$ | 75, 76 / 44, 45 |
+| Thermal expansion | $\alpha_p=(\partial V/\partial T)_{p,N}/V$ | $\alpha_p=p_T/(\rho p_\rho)$ | 74 / 43 |
+| Speed of sound | $v_s^2=(\partial p/\partial\varrho)_{S,N}$ | $v_s^2=K_S/\varrho$ | 64 / 34 |
+| Joule–Thomson coefficient | $\mu_{JT}=(\partial T/\partial p)_{H,N}$ | $\mu_{JT}=V(T\alpha_p-1)/C_p$ | 71 / 40 |
+
+Three further rows are relative to the ideal gas. They need the reduced form and the split
+$a=a^{id}+a^r$, and they have no meaning for a system without a dilute-gas limit.
+
+| Property | Definition | Working equation in $(T,\rho)$ | {17} / {18} |
+| --- | --- | --- | --- |
+| Compressibility factor | $Z=pV/(Nk_BT)$ | $Z=1+\rho a^r_\rho$ | 57 / 27 |
+| Fugacity coefficient, one component | $k_BT\log\phi=\mu-\mu^{id}(T,p)$ | $\log\phi=a^r+Z-1-\log Z$ | 65 / — |
+| Second and third virial coefficients | $Z=1+B_2\rho+B_3\rho^2+o(\rho^2)$ | $B_2=\lim_{\rho\to0}a^r_\rho$, $B_3=\lim_{\rho\to0}a^r_{\rho\rho}$ | 66, 67 / 35, 36 |
+
+The fugacity row is the one-component case of the mixture expression above. $B_2$ is the
+coefficient to compare with the microscopic one in SM-05. The split is canonical only if the
+ideal reference is the model's own dilute limit: $a^r$, $\rho a^r_\rho$ and $D_ia^r$ tend to
+zero as $\rho\to0$ at fixed $T$ and $x$. State that as a hypothesis. Without it $\log\phi_i$
+is fixed only up to a function of temperature. A species that dissociates on dilution, counted
+in undissociated units, has no such reference.
+
+**Two layers.** The first-column definitions, the identities for $C_p$, $K_S$, $\alpha_p$,
+$v_s$ and $\mu_{JT}$ in terms of $(T,V)$ derivatives of $A$, and the Maxwell relation
+$(\partial S/\partial V)_T=(\partial p/\partial T)_V$ hold for any $A$ that is twice
+continuously differentiable at the state, under nondegeneracy hypotheses such as
+$(\partial p/\partial V)_T\ne0$. They assume no ideal reference, no extensivity and no
+particular substance, so they also describe an Einstein or Debye crystal. Hypotheses in this
+layer describe the regularity of the state and never the substance. It is a candidate for
+Physlib's thermodynamics. No upstream change is assumed. The second column, $Z$, $\phi_i$ and
+the virial coefficients form a second layer on the reduced form and the ideal reference. Keep
+it free of any SAFT model, since it serves every Helmholtz-explicit equation of state.
+
+**Input needed.** $p$, $Z$, $\phi_i$, $K_T$, $\alpha_p$, $B_2$ and $B_3$ depend on $a^r$ alone.
+$S$, $U$, $H$ and the heat capacities contain $a_T$ or $a_{TT}$, and therefore
+$T\Lambda_i'/\Lambda_i$ and its derivative, which is the ideal-gas heat capacity of each
+species. $K_S$, $v_s$ and $\mu_{JT}$ inherit that through $C_p$ and $C_V$. A SAFT model
+supplies only $a^r$, and neither the EOS parameter set in TH-01 nor the [Input](../Input/)
+schema carries an ideal-gas heat capacity. Every row can be proved for a general $a$. The
+caloric rows can be evaluated for a SAFT fluid only after that input is added.
+
+**Left out.** The expansion coefficients $-(V/p)(\partial p/\partial V)_S$ and
+$-(V/p)(\partial p/\partial V)_T$ {17, Eqs. 72–73} divide by the pressure and are undefined at
+$p=0$, a state a condensed phase can occupy. $K_S$ and $K_T$ carry the same information.
+$(\partial^2p/\partial\rho^2)_T$ {17, Eq. 69} needs a third derivative of $A$ and belongs with
+critical points. Saturation heat capacity, heat of vaporization and the Hugoniot curve
+{17, Table 16; 18, Sec. 4.8} are properties of a coexistence curve or a shock and belong with
+VLE-01 or later. Derivatives of a fitted $\alpha^0$ or $\alpha^r$ are specific to that model.
+The catalogue rows are **formalization targets** for [ThermoDerivatives](../ThermoDerivatives/).
+
 **TH-03. Calculus behind the derivatives.** TH-02 rests on four facts about partial derivatives
 that hold for any differentiable model and make no reference to SAFT. State each with smoothness
 assumed at the state only. $\log V$ and $1/V$ are not smooth at $V=0$, so a hypothesis of
@@ -890,3 +981,9 @@ established research result separately.
     Tables 4.1 and 4.10 for the parameter sets used here.
 16. M. L. Michelsen,
     [The isothermal flash problem. Part I. Stability](https://doi.org/10.1016/0378-3812(82)85001-2) (1982).
+17. R. Span, E. W. Lemmon, R. T Jacobsen, W. Wagner and A. Yokozeki,
+    [A Reference Equation of State for the Thermodynamic Properties of Nitrogen for Temperatures from 63.151 to 1000 K and Pressures to 2200 MPa](https://doi.org/10.1063/1.1349047),
+    J. Phys. Chem. Ref. Data 29 (2000) 1361–1433. Sec. 4.3, Eqs. 56–78 for the property relations.
+18. E. W. Lemmon, R. T Jacobsen, S. G. Penoncello and D. G. Friend,
+    [Thermodynamic Properties of Air and Mixtures of Nitrogen, Argon, and Oxygen From 60 to 2000 K at Pressures to 2000 MPa](https://doi.org/10.1063/1.1285884),
+    J. Phys. Chem. Ref. Data 29 (2000) 331–385. Sec. 4.7, Eqs. 27–47 for the same relations.
