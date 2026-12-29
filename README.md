@@ -95,6 +95,7 @@ association, and mixture sums.
 | Folder | Contents |
 | --- | --- |
 | [`LeanSAFT/`](LeanSAFT/) | Core library: the scalar classes and the SAFT API map |
+| [`LeanSAFT/Pure/`](LeanSAFT/Pure/) | Pure soft-SAFT, PC-SAFT and SAFT-VR Mie equations, domain proofs and worked calculations |
 | [`PerturbationTheory/`](PerturbationTheory/) | Wertheim and Barker–Henderson perturbation theory |
 | [`ThermoDerivatives/`](ThermoDerivatives/) | Properties from derivatives of the Helmholtz free energy |
 | [`Execution/`](Execution/) | Formulas run at `Float` and `ℚ` and checked with `#guard`, via `lake test` |
