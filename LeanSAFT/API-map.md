@@ -96,6 +96,11 @@ $p_\rho\ge b>0$ throughout it. Endpoint signs and continuity give existence. A s
 with $p_\rho=0$ defeats this particular bound. These are **formalization targets** for
 [ThermoDerivatives](../ThermoDerivatives/).
 
+**Local implementation.** The [TH-02 proof index](../ThermoDerivatives/README.md)
+covers the fixed-inventory response functions, reduced working equations and pure-fluid
+reference. Composition derivatives of the reduced mixture energy and the density inversion
+bound above remain separate targets.
+
 **One definition per property.** Define each property once, by its meaning, on the extensive
 potential $A(T,V,N)$. This is the only basis in which $\mu_i$ is a derivative and not a formula,
 and it applies to any system with a Helmholtz energy, including a crystal that has no dilute-gas
@@ -232,10 +237,12 @@ $$
 | 3. Total differential in three arguments | Physlib splits the derivative over two of three arguments. [8] | **Formalization target.** The full splitting over $(T,V,N)$. |
 | 4. Derivative at constant $h$ | None located. Mathlib supplies the bivariate implicit function. [9] | **Formalization target.** Prove that it is the rate of $f$ against $g$ along a level curve of $h$, that such a curve parametrized by $g$ exists when $\partial(g,h)/\partial(x,y)\ne0$, and the reciprocal, chain and triple-product rules. |
 
-As acceptance checks, the ideal-gas term of TH-02 must satisfy every hypothesis at each interior
-state, and $(\partial f/\partial x)_y$ must reduce to $f_x$. A review sketch of items 1 to 3,
-including the second Maxwell relation above, compiled against the pinned Mathlib. It is not part
-of this repository.
+**Local implementation.** [Calculus.lean](../ThermoDerivatives/Calculus.lean) proves the
+four items above, including local existence of the constrained curve for a nonzero Jacobian.
+`fixed_second` reduces $(\partial f/\partial x)_y$ to $f_x$.
+[Examples.lean](../ThermoDerivatives/Examples.lean) checks the ideal term at positive volume
+and species amounts with positive, locally $C^2$ thermal lengths. It also treats a regular
+van der Waals isobar and the obstruction at the critical point.
 
 **Where this lives.** Items 1 to 3 fill gaps in Physlib's mathematics section, and item 1 a gap
 in Mathlib. Item 4 is new. Two routes are open. Build them in
