@@ -3,8 +3,9 @@
 At a specified temperature we solve for pressure and **both** densities.
 For each allowed diameter there is exactly one triple in the stated
 windows with equal pressure and equal molar Gibbs energy. Both branches
-have increasing pressure. The proof does not compare other roots outside
-the windows or establish global phase stability.
+have increasing pressure. The [separate stability proof](STABILITY.md)
+establishes global minimality through η = 0.5 and disproves it on the
+full mathematical range 0 < η < 1 for both fluids.
 
 ## What is in the intervals?
 

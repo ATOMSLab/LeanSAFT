@@ -98,6 +98,7 @@ association, and mixture sums.
 | [`LeanSAFT/Pure/`](LeanSAFT/Pure/) | Pure soft-SAFT, PC-SAFT and SAFT-VR Mie equations, domain proofs and worked calculations |
 | [`Verification/Mie/`](Verification/Mie/) | Total pressure from the Helmholtz derivative, Barker–Henderson pressure error bounds and a ten-state comparison with Julia |
 | [Mie saturation](Verification/Mie/SATURATION.md) | Two-branch saturation pressure and densities for n-butane and ethanol with diameter error bounds |
+| [Mie Gibbs stability](Verification/Mie/STABILITY.md) | Global minima through η = 0.5 and certified lower pressure roots at extreme density for both fluids |
 | [`PerturbationTheory/`](PerturbationTheory/) | Wertheim and Barker–Henderson perturbation theory |
 | [`ThermoDerivatives/`](ThermoDerivatives/) | Properties from derivatives of the Helmholtz free energy |
 | [`Execution/`](Execution/) | Formulas run at `Float` and `ℚ` and checked with `#guard`, via `lake test` |

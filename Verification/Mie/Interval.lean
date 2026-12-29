@@ -31,8 +31,27 @@ def mul (a b : I) : I :=
   rounded (min (min p q) (min r s)) (max (max p q) (max r s))
 def inv (a : I) := rounded a.hi⁻¹ a.lo⁻¹
 def nz (a : I) := decide (0 < a.lo ∨ a.hi < 0)
-def ex (a : I) := rounded (Tight.el a.lo) (Tight.el (-a.hi))⁻¹
-def exOK (a : I) := decide (0 < Tight.el (-a.hi))
+/-- Preserve a positive rational lower bound for very small contact
+exponentials. The fixed-point floor may vanish before inversion. -/
+def expLower (q : ℚ) : ℚ :=
+  if q < -60 then (max 0 (Tight.el (q/8)))^8 else Tight.el q
+
+theorem expLower_ok (q : ℚ) : (expLower q:ℝ) ≤ Real.exp q := by
+  unfold expLower
+  split
+  · rw [Rat.cast_pow,Rat.cast_max,Rat.cast_zero]
+    have h := max_le (Real.exp_pos _).le (Tight.el_ok (q/8))
+    have e := pow_le_pow_left₀ (le_max_left _ _) h 8
+    rw [← Real.exp_nat_mul] at e
+    norm_num at e
+    convert e using 2
+    ring
+  · exact Tight.el_ok q
+
+def ex (a : I) : I :=
+  let b := rounded (expLower a.lo) (expLower (-a.hi))⁻¹
+  ⟨expLower a.lo,b.hi⟩
+def exOK (a : I) := decide (0 < expLower (-a.hi))
 
 /-- A numerical proposal only. The following test verifies both endpoints. -/
 def guess (q : ℚ) : ℚ :=
@@ -41,8 +60,9 @@ def guess (q : ℚ) : ℚ :=
 
 def lg (q : ℚ) : Tight.B :=
   let t := guess q
-  let a := max 0 (t - 1/5000000000000)
-  let b := t + 1/5000000000000
+  let tol := if 10 < t then 1/500000000000 else 1/5000000000000
+  let a := max 0 (t - tol)
+  let b := t + tol
   ⟨a,b,decide (0 < q ∧ 1 ≤ q * Tight.el (-a) ∧ q ≤ Tight.el b)⟩
 
 theorem log_ok (q : ℚ) : (lg q).C (Real.log q) := by
@@ -133,11 +153,11 @@ theorem Mem.inv (hx : a.Mem x) (ok : a.nz) : a.inv.Mem x⁻¹ ∧ x ≠ 0 := by
     · simpa using inv_anti₀ (neg_pos.mpr hn) (neg_le_neg hx.1)
 
 theorem Mem.ex (hx : a.Mem x) (ok : a.exOK) : a.ex.Mem (Real.exp x) := by
-  apply mem_round
-  · exact (Tight.el_ok _).trans (Real.exp_le_exp.mpr hx.1)
-  · have h : 0 < Tight.el (-a.hi) := of_decide_eq_true ok
-    have hp : 0 < (Tight.el (-a.hi):ℝ) := by exact_mod_cast h
-    have he := Tight.el_ok (-a.hi)
+  have lower := (expLower_ok a.lo).trans (Real.exp_le_exp.mpr hx.1)
+  refine ⟨lower,(mem_round (h := (expLower (-a.hi))⁻¹) lower ?_).2⟩
+  · have h : 0 < expLower (-a.hi) := of_decide_eq_true ok
+    have hp : 0 < (expLower (-a.hi):ℝ) := by exact_mod_cast h
+    have he := expLower_ok (-a.hi)
     rw [Rat.cast_neg, Real.exp_neg] at he
     rw [Rat.cast_inv]
     exact (Real.exp_le_exp.mpr hx.2).trans (by simpa using inv_anti₀ hp he)

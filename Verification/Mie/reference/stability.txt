@@ -1,0 +1,27 @@
+STABILITY,n-butane,14000,25300,25424,25390
+STABILITY,ethanol,22500,38000,38800,38600
+'MieCheck.Global.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Global.restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Global.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Global.butane_verdict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.n_butane_checked._native.native_decide.ax_1_1,
+ butane_error._native.native_decide.ax_1_1,
+ butane_saturation._native.native_decide.ax_1_1,
+ butane_saturation._native.native_decide.ax_1_2,
+ butane_checked._native.native_decide.ax_1_1,
+ butane_scan._native.native_decide.ax_1_1,
+ butane_verdict._native.native_decide.ax_1_1,
+ butane_verdict._native.native_decide.ax_1_2]
+'MieCheck.Global.ethanol_verdict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.ethanol_checked._native.native_decide.ax_1_1,
+ ethanol_error._native.native_decide.ax_1_1,
+ ethanol_saturation._native.native_decide.ax_1_1,
+ ethanol_saturation._native.native_decide.ax_1_2,
+ ethanol_checked._native.native_decide.ax_1_1,
+ ethanol_scan._native.native_decide.ax_1_1,
+ ethanol_verdict._native.native_decide.ax_1_1,
+ ethanol_verdict._native.native_decide.ax_1_2]

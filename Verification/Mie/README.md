@@ -3,6 +3,8 @@
 For saturation, see [two-branch coexistence](SATURATION.md) and the
 [six-output comparison](saturation.csv). Those calculations allow both
 phase densities to move. The ten states on this page hold density fixed.
+The [Gibbs stability proof](STABILITY.md) establishes the minimum through
+η = 0.5 and finds a lower minimum for each fluid at higher density.
 
 At 310.5 K and 17,917 mol/m³, the Julia engine gives **70,689,580.80 Pa**
 for ethanol. Substituting the saved high-precision reference diameter changes
