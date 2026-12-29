@@ -48,8 +48,12 @@ positive diameter, physically valid bonding geometry, packing fraction
 below one and nonsingular correlation denominators. The diameter follows
 the FeOS convention in the Julia engine, using up to four Halley updates
 and a ten-point Gauss–Legendre rule. `Mie.atDiameter` also accepts an
-external diameter. The Mie proof here assumes any diameter enclosure
-supplied to it. Certification of the full Mie pressure is open.
+external diameter. The packing theorem accepts any proven diameter enclosure.
+The [separate pressure check](../../Verification/Mie/) differentiates
+`Mie.atDiameter` in density and bounds total pressure sensitivity to
+diameter. It propagates the Barker–Henderson error at ten pure-fluid
+states, including two with ethanol association. Run `lake build Verification`
+to check these numerical certificates.
 
 ## Numerical evidence
 
