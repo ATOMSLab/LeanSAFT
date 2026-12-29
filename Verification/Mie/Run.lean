@@ -92,7 +92,7 @@ def bondVolume (σ : Raw) (rc : Raw) (d : Raw) : Raw :=
      ( -ᵥ₂ d +ᵥ₂ rc +ᵥ₂ (q 2) *ᵥ₂ rd) *ᵥ₂ (d ^ᵥ₂ 2 +ᵥ₂ d *ᵥ₂ rc +ᵥ₂ (q 22) *ᵥ₂ rd ^ᵥ₂ 2 -ᵥ₂ (q 5) *ᵥ₂ rc *ᵥ₂ rd -ᵥ₂ (q 7) *ᵥ₂ d *ᵥ₂ rd -ᵥ₂ (q 8) *ᵥ₂ rc ^ᵥ₂ 2))
 
 /-- The density and diameter are the two active variables. -/
-def evaluate (U : Domain) (m0 σ0 ε0 lr0 la0 eAB ratio T0 : ℚ) : Raw :=
+def evaluate (U : Inputs) (m0 σ0 ε0 lr0 la0 eAB ratio T0 : ℚ) : Raw :=
   let m := q m0
   let σ := q σ0
   let ε := q ε0
@@ -136,7 +136,7 @@ end Raw
 
 namespace V
 
-variable {u : Domain} {f g : F}
+variable {u : Inputs} {f g : F}
 
 @[simp] theorem read_add (x : V u f) (y : V u g) :
     (x.add y).read = x.read.add y.read := rfl
@@ -169,103 +169,103 @@ variable {u : Domain} {f g : F}
 
 end V
 
-@[simp] theorem read_packing {U : Domain} {f0 f1 f2 f3 : F} (pi0 : V U f0) (m : V U f1) (den : V U f2) (d : V U f3) :
+@[simp] theorem read_packing {U : Inputs} {f0 f1 f2 f3 : F} (pi0 : V U f0) (m : V U f1) (den : V U f2) (d : V U f3) :
     ((Check.packing pi0 m den d)).read =
       (Raw.packing pi0.read m.read den.read d.read) := by
   simp only [Check.packing, Raw.packing]
   simp
   rfl
 
-@[simp] theorem read_spheres {U : Domain} {f0 f1 : F} (m : V U f0) (y : V U f1) :
+@[simp] theorem read_spheres {U : Inputs} {f0 f1 : F} (m : V U f0) (y : V U f1) :
     ((Check.spheres m y)).read =
       (Raw.spheres m.read y.read) := by
   simp only [Check.spheres, Raw.spheres]
   simp
   rfl
 
-@[simp] theorem read_contact {U : Domain} {f0 : F} (y : V U f0) :
+@[simp] theorem read_contact {U : Inputs} {f0 : F} (y : V U f0) :
     ((Check.contact y)).read =
       (Raw.contact y.read) := by
   simp only [Check.contact, Raw.contact]
   simp
   rfl
 
-@[simp] theorem read_association {U : Domain} {f0 : F} (k : V U f0) :
+@[simp] theorem read_association {U : Inputs} {f0 : F} (k : V U f0) :
     ((Check.association k)).read =
       (Raw.association k.read) := by
   simp only [Check.association, Raw.association]
   simp
   rfl
 
-@[simp] theorem read_prefactor {U : Domain} {f0 f1 : F} (lr : V U f0) (la : V U f1) :
+@[simp] theorem read_prefactor {U : Inputs} {f0 f1 : F} (lr : V U f0) (la : V U f1) :
     ((Check.prefactor lr la)).read =
       (Raw.prefactor lr.read la.read) := by
   simp only [Check.prefactor, Raw.prefactor]
   simp
 
-@[simp] theorem read_hsDen {U : Domain} {f0 : F} (z : V U f0) :
+@[simp] theorem read_hsDen {U : Inputs} {f0 : F} (z : V U f0) :
     ((Check.hsDen z)).read =
       (Raw.hsDen z.read) := by
   simp only [Check.hsDen, Raw.hsDen]
   simp
   rfl
 
-@[simp] theorem read_hsFactor {U : Domain} {f0 : F} (z : V U f0) :
+@[simp] theorem read_hsFactor {U : Inputs} {f0 : F} (z : V U f0) :
     ((Check.hsFactor z)).read =
       (Raw.hsFactor z.read) := by
   simp only [Check.hsFactor, Raw.hsFactor]
   simp
   rfl
 
-@[simp] theorem read_hsSlope {U : Domain} {f0 : F} (z : V U f0) :
+@[simp] theorem read_hsSlope {U : Inputs} {f0 : F} (z : V U f0) :
     ((Check.hsSlope z)).read =
       (Raw.hsSlope z.read) := by
   simp only [Check.hsSlope, Raw.hsSlope]
   simp
   rfl
 
-@[simp] theorem read_polynomial {U : Domain} {f0 f1 f2 f3 f4 : F} (x : V U f0) (a : V U f1) (b : V U f2) (c : V U f3) (d : V U f4) :
+@[simp] theorem read_polynomial {U : Inputs} {f0 f1 f2 f3 f4 : F} (x : V U f0) (a : V U f1) (b : V U f2) (c : V U f3) (d : V U f4) :
     ((Check.polynomial x a b c d)).read =
       (Raw.polynomial x.read a.read b.read c.read d.read) := by
   simp only [Check.polynomial, Raw.polynomial]
   simp
 
-@[simp] theorem read_integral1 {U : Domain} {f0 f1 f2 : F} (z : V U f0) (x : V U f1) (l : V U f2) :
+@[simp] theorem read_integral1 {U : Inputs} {f0 f1 f2 : F} (z : V U f0) (x : V U f1) (l : V U f2) :
     ((Check.integral z x l).1).read =
       (Raw.integral z.read x.read l.read).1 := by
   simp only [Check.integral, Raw.integral]
   simp
   rfl
 
-@[simp] theorem read_integral2 {U : Domain} {f0 f1 f2 : F} (z : V U f0) (x : V U f1) (l : V U f2) :
+@[simp] theorem read_integral2 {U : Inputs} {f0 f1 f2 : F} (z : V U f0) (x : V U f1) (l : V U f2) :
     ((Check.integral z x l).2).read =
       (Raw.integral z.read x.read l.read).2 := by
   simp only [Check.integral, Raw.integral]
   simp
   rfl
 
-@[simp] theorem read_fit {U : Domain} {f0 f1 f2 f3 f4 f5 f6 f7 : F} (x : V U f0) (a : V U f1) (b : V U f2) (c : V U f3) (d : V U f4) (e : V U f5) (f : V U f6) (g : V U f7) :
+@[simp] theorem read_fit {U : Inputs} {f0 f1 f2 f3 f4 f5 f6 f7 : F} (x : V U f0) (a : V U f1) (b : V U f2) (c : V U f3) (d : V U f4) (e : V U f5) (f : V U f6) (g : V U f7) :
     ((Check.fit x a b c d e f g)).read =
       (Raw.fit x.read a.read b.read c.read d.read e.read f.read g.read) := by
   simp only [Check.fit, Raw.fit]
   simp
   rfl
 
-@[simp] theorem read_dispersion {U : Domain} {f0 f1 f2 f3 f4 f5 f6 f7 f8 : F} (m : V U f0) (u : V U f1) (a : V U f2) (C : V U f3) (zBar : V U f4) (khs : V U f5) (pref : V U f6) (b1 : V U f7) (b2 : V U f8) :
+@[simp] theorem read_dispersion {U : Inputs} {f0 f1 f2 f3 f4 f5 f6 f7 f8 : F} (m : V U f0) (u : V U f1) (a : V U f2) (C : V U f3) (zBar : V U f4) (khs : V U f5) (pref : V U f6) (b1 : V U f7) (b2 : V U f8) :
     ((Check.dispersion m u a C zBar khs pref b1 b2)).read =
       (Raw.dispersion m.read u.read a.read C.read zBar.read khs.read pref.read b1.read b2.read) := by
   simp only [Check.dispersion, Raw.dispersion]
   simp
   rfl
 
-@[simp] theorem read_logContact {U : Domain} {f0 f1 : F} (z : V U f0) (x : V U f1) :
+@[simp] theorem read_logContact {U : Inputs} {f0 f1 : F} (z : V U f0) (x : V U f1) :
     ((Check.logContact z x)).read =
       (Raw.logContact z.read x.read) := by
   simp only [Check.logContact, Raw.logContact]
   simp
   rfl
 
-@[simp] theorem read_bondVolume {U : Domain} {f0 f1 f2 : F} (σ : V U f0) (rc : V U f1) (d : V U f2) :
+@[simp] theorem read_bondVolume {U : Inputs} {f0 f1 f2 : F} (σ : V U f0) (rc : V U f1) (d : V U f2) :
     ((Check.bondVolume σ rc d)).read =
       (Raw.bondVolume σ.read rc.read d.read) := by
   simp only [Check.bondVolume, Raw.bondVolume]
@@ -273,7 +273,7 @@ end V
   rfl
 
 set_option maxHeartbeats 800000 in
-theorem evaluation_eq (U : Domain) (m σ ε lr la eAB ratio T : ℚ) :
+theorem evaluation_eq (U : Inputs) (m σ ε lr la eAB ratio T : ℚ) :
     (Check.evaluate U m σ ε lr la eAB ratio T).read =
       Raw.evaluate U m σ ε lr la eAB ratio T := by
   simp only [Check.evaluate, Raw.evaluate]

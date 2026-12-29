@@ -22,7 +22,7 @@ structure Fluid where
 namespace Fluid
 
 def result (f : Fluid) (u : Domain) :=
-  Raw.evaluate u f.m f.bh.σ f.bh.e f.bh.p 6 f.energy f.radius f.bh.T
+  Raw.evaluate u.inputs f.m f.bh.σ f.bh.e f.bh.p 6 f.energy f.radius f.bh.T
 
 noncomputable def residual (f : Fluid) (d c : ℝ) :=
   Mie.atDiameter (f.m:ℝ) f.bh.σ f.bh.e f.bh.p ((6:ℚ):ℝ) f.energy f.radius f.bh.T c d
@@ -44,11 +44,14 @@ variable {f : Fluid} {u : Domain}
 theorem validated (ok : (f.result u).ok) :
     ∃ g : ℝ → ℝ, ∀ d, u.d.Mem d →
       HasDerivAt (f.residual d) (g d) u.c ∧ (f.result u).b.Tracks g d := by
-  let x := Check.evaluate u f.m f.bh.σ f.bh.e f.bh.p 6 f.energy f.radius f.bh.T
+  let x := Check.evaluate u.inputs f.m f.bh.σ f.bh.e f.bh.p 6 f.energy f.radius f.bh.T
   have he : x.read = f.result u := evaluation_eq ..
   rw [← he] at ok ⊢
-  obtain ⟨g,hg⟩ := x.sound ok
-  exact ⟨g,fun d hd => ⟨(hg d hd).1,(hg d hd).2.2⟩⟩
+  obtain ⟨g,hg⟩ := x.sound ok (fun d => d) (fun _ => u.c)
+  refine ⟨g,fun d hd => ?_⟩
+  have h := hg d ⟨hd,1,by simpa [Domain.inputs] using I.mem_pt 1,hasDerivAt_id' _⟩
+    (J.fixed (I.mem_pt u.c))
+  exact ⟨h.1,h.2.2⟩
 
 /-- Including the density-dependent ideal term gives the usual total
 Helmholtz pressure. An additive temperature-only reference drops out. -/

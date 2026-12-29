@@ -1,0 +1,21 @@
+SAT,n-butane,true,320/1,139859296173607/35184372088832,2185300952956795487/549755813888000000,2185302052468423263/549755813888000000,458336/1,2291691/5,3807973/20000,761599/4000,9412921/1000,4706467/500,11/5,11/10000,13/1000,458337059/1000,229168533/500,190399193/1000000,95199599/500000,470646369/50000,941292743/100000,1141/1000,557/1000000,331/50000,2150,25811
+SAT,ethanol,true,621/2,3721854080290913/1125899906842624,58153952412359471209/17592186044416000000,58153987596731560041/17592186044416000000,388318/25,1553301/100,608781/100000,304397/50000,1680257/100,1680261/100,29/100,13/100000,1/25,77664333/5000,155328677/10000,15219683/2500000,60878737/10000000,840129499/50000,420064753/25000,1477/10000,167/2500000,503/25000,2521,49250
+'MieCheck.Fluid.along' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Phase.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Proposal.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Examples.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Examples.refine_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Examples.butane_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.n_butane_checked._native.native_decide.ax_1_1,
+ butane_error._native.native_decide.ax_1_1,
+ butane_saturation._native.native_decide.ax_1_1,
+ butane_saturation._native.native_decide.ax_1_2]
+'MieCheck.Examples.ethanol_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.ethanol_checked._native.native_decide.ax_1_1,
+ ethanol_error._native.native_decide.ax_1_1,
+ ethanol_saturation._native.native_decide.ax_1_1,
+ ethanol_saturation._native.native_decide.ax_1_2]
