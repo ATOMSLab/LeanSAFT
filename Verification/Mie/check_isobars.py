@@ -8,7 +8,7 @@ M = mp.mpf
 mp.mp.dps = 86
 
 
-def prepare(name, T):
+def prepare(name, T, diameter=None):
     m,s,e,r = map(lambda x: M(str(x)), PARAM[name][:4])
     u,C = e/T,r/(r-6)*(r/6)**(6/(r-6))
     alpha = C*(M(1)/3-1/(r-3))
@@ -19,7 +19,7 @@ def prepare(name, T):
     def fit(row):
         return polynomial(row[:4],alpha)/polynomial([1]+row[4:],alpha)
     f1,f2,f3,f4,f5,f6 = [fit(constants(row)) for row in F]
-    d = s*mp.quad(lambda y: 1-mp.exp(-C*u*(y**(-r)-y**(-6))),[0,M(".8"),M(".95"),1])
+    d = diameter if diameter is not None else s*mp.quad(lambda y: 1-mp.exp(-C*u*(y**(-r)-y**(-6))),[0,M(".8"),M(".95"),1])
     scale = mp.pi*m*d**3*M("6.02214076e-7")/6
     x = s/d
     def radial(l):

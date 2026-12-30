@@ -2,8 +2,8 @@
 
 We recover the main folds in Figures 3–4 of [Alsaifi et al. (2019)](https://doi.org/10.1021/acs.iecr.8b04656).
 There are additional branches in the calculation. In particular, Lean proves
-**at least six distinct roots below unit packing for n-octane at 100 K** at
-the stated fixed diameter. The paper reports a maximum of five. We cannot
+**exactly six distinct roots for n-octane at 100 K and 101325 Pa** over
+$0<\eta<1$, including the certified Barker–Henderson diameter uncertainty. The paper reports a maximum of five. We cannot
 reproduce that maximum under the conventions here.
 
 ![Isobars and selected folds](isobars.png)
@@ -88,7 +88,74 @@ root elsewhere.
   those particular intervals when D3 is deleted. The cold methane tests
   are local. They do not certify disappearance over a whole branch.
 
-### The two n-octane roots that require special care
+### Counting every root below unit packing
+
+[PackingRoots.lean](PackingRoots.lean) counts roots of the original
+pressure at 100 K and 101325 Pa for **every fixed d** in
+[4.436006988880, 4.436008988880] Å. The theorem `six_exact_densities` uses
+`octane_BH` to specialize that result to the exact Barker–Henderson
+integral. The same diameter is used for the entire isotherm, including
+the conversion between packing fraction and density.
+
+| Root | Packing interval (left open, right closed) | Approximate η at the integrated diameter |
+|---:|---:|---:|
+| 1 | (0.115, 0.1158] | 0.115375280 |
+| 2 | (0.3424, 0.3436] | 0.342985759 |
+| 3 | (0.534, 0.535] | 0.534433347 |
+| 4 | (0.7902, 0.7908] | 0.790484137 |
+| 5 | (0.9788, 0.9812] | 0.979987471 |
+| 6 | (0.999479, 0.999481] | 0.999479677 |
+
+The right column is numerical. For example, the sixth density moves from
+13831.4855 to 13831.4676 mol/m³ between the lower and upper diameter
+endpoints. A fixed 0.001 mol/m³ window around the nominal root misses
+both samples.
+
+Each interval in the middle column has one root. Seven exclusion proofs
+cover the rest of $0<\eta<1$. Half-open
+intervals avoid double counting. No value of the pressure at the packing
+pole is used.
+
+Write $z=\eta=kc$, $s=1-z$, $q=kP_0/(RT)$ and use primes for derivatives
+in $z$ at fixed diameter. For nonassociating n-octane write the residual
+energy as $B+(1-m)(L+N/\exp L)$ with $L$ the log contact. To control
+cancellation, evaluate $b=s^3B$, $p=s^3(L+\log s)$ and $n=s^4N$
+directly. Set
+
+$$
+H=s^3+3p+sp',\qquad J=3b+sb',\qquad W=s^3\exp(p/s^3).
+$$
+
+Then the pressure equation becomes
+
+$$
+\begin{aligned}
+A&=(z-q)s^4+z^2[J+(1-m)H],\\
+G&=z^2(1-m)[s^3(4n+sn')-nH],\\
+Y&=WA+G=W s^4 \frac{k}{RT}(P-P_0).
+\end{aligned}
+$$
+
+Lean derives the equivalence from the production Helmholtz energy.
+The multiplier is strictly positive for $z<1$. At the dense end, when
+$A$ and $G$ have the same strict sign, that sign determines the result
+without evaluating the exponential. Elsewhere the checker uses interval
+bounds, a centered mean-value estimate, or a strict slope with opposite
+endpoint signs. For arguments at most −60 it bounds the exponential in
+$[0,10^{-20}]$. The derivative uses the same enclosure. The sign check
+extends to a final box with upper endpoint 1 while the pressure identity
+is applied only below 1.
+
+The generic zero and one-root proofs use only `propext`, `Classical.choice`
+and `Quot.sound`. The full result also trusts Lean’s `native_decide` for
+six isolating intervals, seven exclusions, and one integral enclosure.
+The module prints the axiom lists during the build.
+
+This proof concerns a single isotherm and the specified model parameters.
+The diameter interval captures integration uncertainty. It does not
+capture uncertainty in fitted parameters or in the equation of state.
+
+### The two dense n-octane roots under term deletion
 
 [IsobarScaled.lean](IsobarScaled.lean) proves `at_least_six` at 100 K,
 101325 Pa and d = 4.436007988880 Å. Each closed interval contains a
@@ -108,7 +175,7 @@ For **each of the last two windows** Lean proves existence with all
 terms, with D1, D2 or D3 individually deleted, and with all three
 dispersion terms deleted. It proves absence throughout both closed
 windows with the chain removed. The test concerns the contact contribution
-as a whole. No uniqueness claim is made for these two windows.
+as a whole. The full-model count above does not extend to these deleted models.
 
 Direct exponentiation fails here. Write the energy as
 $B+(1-m)(L+N/\exp L)$ where $L$ is the hard-sphere log contact.
@@ -153,9 +220,14 @@ also trust `native_decide`.
   For n-octane it covers the first four crossings, including the middle
   root with D2 or D3 deleted and exclusion of the middle window without
   chain, without D1, or without all dispersion. These are existence and
-  exclusion results. The exact cardinalities in the table and the six-root
-  theorem are for the fixed decimal diameters. The tenth methane crossing
-  and last two n-octane crossings have no full-band certificate here.
+  exclusion results. The term deletion counts in the table use fixed
+  diameters. The tenth methane crossing remains open for the full band.
+* [PackingRoots.lean](PackingRoots.lean) proves the full n-octane count
+  with the diameter band. [check_packing_roots.py](check_packing_roots.py)
+  independently bisects each bracket using the unscaled pressure.
+  [packing_roots.csv](packing_roots.csv) shows the integrated diameter
+  and both band endpoints. The three numerical samples illustrate root
+  movement. They do not bound the movement between samples.
 * The [numerical scan](bifurcation.py) integrates the BH diameter by
   adaptive quadrature. It uses complex-step density derivatives and
   searches 1e−9 ≤ η ≤ 6 on 0.05 ≤ Tr ≤ 3. It partitions at η = 1
@@ -186,6 +258,7 @@ From the repository root run
 lake build Verification
 python -B Verification/Mie/bifurcation.py
 python -B Verification/Mie/check_isobars.py
+python -B Verification/Mie/check_packing_roots.py
 python -B Verification/Mie/plot_isobars.py
 ```
 
@@ -193,4 +266,5 @@ The numerical scripts were run with Python 3.12, NumPy 2.4.6,
 SciPy 1.18.0, mpmath 1.3.0 and Matplotlib 3.11.1. The Python commands
 regenerate the CSV files and figures. The Lean build needs none of them.
 For just these certificates build `Verification.Mie.IsobarWindows`
-and `Verification.Mie.IsobarScaled` together.
+and `Verification.Mie.PackingRoots` together. The latter imports
+`Verification.Mie.IsobarScaled`.
