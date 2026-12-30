@@ -1,4 +1,4 @@
-"""Compare a Julia CSV to the actual compiled boxes. Run after lake build Verification.Original.Saturation."""
+"""Compare a Julia CSV to the actual compiled boxes. Run after lake build Verification.Original.Stability."""
 import csv
 from decimal import Decimal
 from pathlib import Path
@@ -14,8 +14,10 @@ RULES = {"ogSAFT": "Julia", "Chapman1990": "Paper"}
 
 def comparison(path):
     """Emit Lean checks using only validated names and positive decimal literals."""
-    checks = ["import Verification.Original.Saturation", "open OriginalCheck.Examples",
-              "#print axioms OriginalCheck.Box.certified"]
+    checks = ["import Verification.Original.Stability", "open OriginalCheck.Examples",
+              "#print axioms OriginalCheck.Box.certified",
+              "#print axioms OriginalCheck.Tail.pole",
+              "#print axioms OriginalCheck.combine"]
     remaining = {(fluid, rule) for fluid in FLUIDS for rule in RULES}
     with path.open(encoding="utf-8-sig", newline="") as source:
         for row in csv.DictReader(source):
@@ -34,7 +36,7 @@ def comparison(path):
         raise ValueError(f"Missing cases {remaining}")
     for fluid in FLUIDS:
         for mode in ["chapman", "clapeyron"]:
-            checks.append(f"#print axioms OriginalCheck.Examples.{fluid}_{mode}")
+            checks.append(f"#print axioms OriginalCheck.Examples.{fluid}_{mode}_global")
     return "\n".join(checks) + "\n"
 
 

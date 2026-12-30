@@ -91,15 +91,46 @@ $(p,c_v,c_l)$ in the box with both pressures equal to p and equal molar
 Gibbs energies. It also proves $0<η<1$ for every positive density through
 the liquid upper endpoint. The four theorems in `OriginalCheck.Examples`
 use `native_decide` for the rational checks, so the native compiler is
-part of the trust boundary. There is no exclusion of additional roots
-or proof of global Gibbs minimality outside the two windows.
+part of the trust boundary. The [global proof](Stability.lean) adds a minimum over **all** positive
+trial densities with η < 1, separately for each row. It does not require
+exactly three pressure roots. The numerical scans also use `native_decide`.
+
+## Global Gibbs comparison
+
+For each certified triple define $G(c)=\log c+α^r(c)+p/(RTc)$.
+At coexistence both phases minimize this fixed-pressure potential
+on the entire open domain. It equals reduced molar Gibbs energy at a
+pressure root up to a common constant.
+
+| Fluid | Diameter | End of finite cover (mol/m³) | Upper bound on G at coexistence |
+|---|---|---:|---:|
+| n-butane | Eq. 3 | 27580 | 6.25 |
+| n-butane | ogSAFT | 25965 | 6.25 |
+| ethanol | Eq. 3 | 40850 | 2.85 |
+| ethanol | ogSAFT | 39810 | 2.85 |
+
+1. `Finite.restricted` covers five adjacent density intervals. Pressure
+   increases on the first interval and on the one containing the liquid.
+   Everywhere else each accepted tile excludes the imposed pressure or
+   puts the potential above the listed bound. A compact-minimum argument
+   uses $G'(c)=(P(c)-p)/(RTc^2)$ and covers arbitrarily small positive c.
+2. `Tail.pole` sets $w=1/(1-η)$. When $η≥6/7$, the sphere term is at
+   least $m w^2$. The two dispersion polynomials yield a lower bound of
+   $-6m$. The chain and association terms together are at least
+   $-30-3w$, using the physical site balance and bounds on logarithms.
+   For $w≥7$ and the certified parameters these imply $α^r≥10$.
+3. `above` and `combine` show the finite cover reaches this analytic
+   region and the remaining terms cannot lower G there. The four
+   `OriginalCheck.Examples.*_global` theorems include both the original
+   two-branch result and the comparison against every trial density.
+   No equality or inequality with experimental data is implied.
 
 ## Reproduce from the repository root
 
 ```sh
 lake build
 lake test
-lake build Verification.Original.Saturation
+lake build Verification.Original.Stability
 python Verification/Original/compare.py
 julia --startup-file=no --project=@v1.12 --compiled-modules=existing --compile=min -O0 -t1 Execution/Reference/original.jl
 ```
