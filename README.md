@@ -99,6 +99,7 @@ association, and mixture sums.
 | [`Verification/Mie/`](Verification/Mie/) | Total pressure from the Helmholtz derivative, Barker–Henderson pressure error bounds and a ten-state comparison with Julia |
 | [Mie saturation](Verification/Mie/SATURATION.md) | Two-branch saturation pressure and densities for n-butane and ethanol with diameter error bounds |
 | [Mie Gibbs stability](Verification/Mie/STABILITY.md) | Global minima through η = 0.5 and certified lower pressure roots at extreme density for both fluids |
+| [Mie chain at high density](Verification/Mie/MECHANISM.md) | Contact bounds at the extra roots, the analytic chain limit and a 12-state comparison with Julia, Clapeyron and FeOS |
 | [`PerturbationTheory/`](PerturbationTheory/) | Wertheim and Barker–Henderson perturbation theory |
 | [`ThermoDerivatives/`](ThermoDerivatives/) | Properties from derivatives of the Helmholtz free energy |
 | [`Execution/`](Execution/) | Formulas run at `Float` and `ℚ` and checked with `#guard`, via `lake test` |

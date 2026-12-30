@@ -90,8 +90,9 @@ The grid provides a diagnostic. The interval proofs cover the continuum.
 
 In these evaluations the very negative chain term dominates. The
 [CSV](stability.csv) includes the chain, hard-sphere and dispersion terms,
-pressure residuals and local slopes. The numerical mechanism deserves
-review before attaching any physical interpretation. The earlier
+pressure residuals and local slopes. The [chain analysis](MECHANISM.md)
+checks the small contact denominator over both intervals and distinguishes
+the finite dips from the limit as η approaches one. The earlier
 saturation solve used a local guess. For this engine the noncubic
 `density_scan_upper` scales its argument by the inverse of Nₐ m σ³, so a
 scan parameter of 0.95 corresponds to roughly 12466 and 18911 mol/m³,
