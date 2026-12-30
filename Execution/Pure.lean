@@ -1,10 +1,12 @@
 module
 
 import Execution.Density
+import LeanSAFT.Pure.OriginalSAFT
 import LeanSAFT.Pure.SoftSAFT
 import LeanSAFT.Pure.VRMie
 import Input.propane_softsaft_model_selector_input
 meta import Execution.Density
+meta import LeanSAFT.Pure.OriginalSAFT
 meta import LeanSAFT.Pure.SoftSAFT
 meta import LeanSAFT.Pure.VRMie
 meta import Input.propane_softsaft_model_selector_input
@@ -105,6 +107,28 @@ def agrees (r : Example) : Bool :=
 
 #guard cases.length == 32
 #guard cases.all agrees
+
+-- Two diameter conventions at the same parameters. See Reference/original.csv.
+def originalCases : List Example := [
+  ⟨"original/clapeyron/butane", 320.0, 5.0, Original.alpha .clapeyron 2.163 3.784 214 0 0,
+    -0.0022446559637009002, 13273.284633334462⟩,
+  ⟨"original/clapeyron/butane", 320.0, 9500.0, Original.alpha .clapeyron 2.163 3.784 214 0 0,
+    -3.1027052191768947, 2.215213830675848e6⟩,
+  ⟨"original/chapman1990/butane", 320.0, 5.0, Original.alpha .chapman1990 2.163 3.784 214 0 0,
+    -0.002113150775543716, 13275.033449336795⟩,
+  ⟨"original/chapman1990/butane", 320.0, 9500.0, Original.alpha .chapman1990 2.163 3.784 214 0 0,
+    -3.033808332623857, -8.63433399172082e6⟩,
+  ⟨"original/clapeyron/ethanol", 310.5, 5.0, Original.alpha .clapeyron 1.522 3.668 263.72 2616.52 0.012,
+    -0.008797000240572788, 12795.32382222597⟩,
+  ⟨"original/clapeyron/ethanol", 310.5, 9500.0, Original.alpha .clapeyron 1.522 3.668 263.72 2616.52 0.012,
+    -4.90774562741671, -5.795060868579562e7⟩,
+  ⟨"original/chapman1990/ethanol", 310.5, 5.0, Original.alpha .chapman1990 1.522 3.668 263.72 2616.52 0.012,
+    -0.00857379781922992, 12798.171390864773⟩,
+  ⟨"original/chapman1990/ethanol", 310.5, 9500.0, Original.alpha .chapman1990 1.522 3.668 263.72 2616.52 0.012,
+    -4.821498760480611, -5.664105655433776e7⟩ ]
+
+#guard originalCases.length == 8
+#guard originalCases.all agrees
 
 -- Exercise the existing checked input and the analytic derivative independently of AD.
 #guard

@@ -4,7 +4,7 @@ This first model layer takes temperature in K and molar density in mol/m³.
 It evaluates the residual Helmholtz energy per molecule divided by kT
 and the **total pressure in Pa**, including the ideal contribution.
 The scope is one nonpolar species, either nonassociating or with one
-donor and one acceptor. The three models share the regular two-site root
+donor and one acceptor. The four models share the regular two-site root
 in [Common.lean](Common.lean). No mixture or phase solver is involved.
 
 ## Run a calculation
@@ -14,6 +14,7 @@ for the numerical regression checks. To try a state, save the following in
 `Example.lean` and run `lake env lean Example.lean`.
 
 ```lean
+import LeanSAFT.Pure.OriginalSAFT
 import LeanSAFT.Pure.SoftSAFT
 import LeanSAFT.Pure.VRMie
 import Execution.Density
@@ -24,13 +25,16 @@ open LeanSAFT.Pure LeanSAFT.Execution
 #eval Soft.pressure 2.002 4.019 246.03 0 0 300 (1000 : Float)
 
 -- Ethanol at 310.5 K, 5 mol/m³. Seed the molar density derivative with 1.
+#eval (Original.alpha .chapman1990 1.522 3.668 263.72 2616.52 0.012 310.5
+  (⟨5, 1⟩ : Tangent)).pressure 310.5 5
 #eval (PC.alpha 2.3827 3.1771 198.24 2653.4 0.032384 310.5
   (⟨5, 1⟩ : Tangent)).pressure 310.5 5
 #eval (Mie.alpha 1.96 3.4914 168.15 7.6134 6 2833.7 0.34558 310.5
   (⟨5, 1⟩ : Tangent)).pressure 310.5 5
 ```
 
-The inputs start with segment count m, size σ in Å and ε/k in K.
+For original SAFT select `.chapman1990` or `.clapeyron` first.
+The numerical inputs start with segment count m, size σ in Å and ε/k in K.
 For Mie, the repulsive and attractive exponents follow. The last four
 arguments are the association energy divided by k in K, the model's
 bonding parameter, temperature and molar density. Set both association
@@ -38,6 +42,7 @@ arguments to zero for a nonassociating fluid.
 
 | Model | Bonding parameter | Equations and proof entry points |
 | --- | --- | --- |
+| [Original SAFT](OriginalSAFT.lean) | Dimensionless κ multiplying d³ | `diameter_bounds` proves 0 < d < σ for both conventions. The [coexistence checks](../../Verification/Original/) cover n-butane and ethanol with Cotterman dispersion. |
 | [soft-SAFT](SoftSAFT.lean) | Volume in Å³, with 4π applied inside the equation | [SoftTheory](SoftTheory.lean) differentiates the JZG monomer, chain contact and association term. `pressure_fromHelmholtz` identifies the analytic pressure with the TH-02 working expression at positive contact and nonnegative coupling. |
 | [PC-SAFT](PCSAFT.lean) | Dimensionless κ multiplying σ³ | [PCTheory](PCTheory.lean) bounds the diameter and packing fraction, proves regularity of hard chain and dispersion, and applies TH-02 to the two-site residual in `pressure_2B`. The sufficient packing cap uses σ instead of d(T). |
 | [SAFT-VR Mie](VRMie.lean) | Bonding radius divided by σ | [MieTheory](MieTheory.lean) checks the prefactor, the 12–6 limit, propagation of a supplied diameter enclosure to packing fraction and the derivative of the hard-sphere factor in the chain term. |
@@ -57,15 +62,20 @@ to check these numerical certificates.
 
 ## Numerical evidence
 
-[Execution/Pure.lean](../../Execution/Pure.lean) evaluates all three
+[Execution/Pure.lean](../../Execution/Pure.lean) evaluates all four
 residuals over a [first-order dual number](../../Execution/Density.lean)
 and uses the density derivative in the TH-02 pressure equation.
 The same algebraic definitions specialize to real numbers for proofs.
 The propane check also reads the repository's generated input directly.
 There is no change to the JSON schema.
 
+[Original SAFT](../../Execution/Reference/original.csv) adds eight fixed-density
+checks against Clapeyron 0.6.26, four with each diameter convention.
+See [the equation audit](../../Verification/Original/) for the four
+coexistence certificates, parameter provenance and reproduction commands.
+
 The [comparison table](../../Execution/Reference/pure.csv) records the
-32 fixed states, 5 mol/m³ and a second density for each model and fluid.
+32 other fixed states, 5 mol/m³ and a second density for each model and fluid.
 Two dense Mie pressures are negative. These are fixed-density tests and
 have no implied phase label. The checks use absolute tolerances of
 10⁻⁹ for the reduced residual and 0.01 Pa for pressure.

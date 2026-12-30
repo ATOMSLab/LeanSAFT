@@ -95,7 +95,8 @@ association, and mixture sums.
 | Folder | Contents |
 | --- | --- |
 | [`LeanSAFT/`](LeanSAFT/) | Core library: the scalar classes and the SAFT API map |
-| [`LeanSAFT/Pure/`](LeanSAFT/Pure/) | Pure soft-SAFT, PC-SAFT and SAFT-VR Mie equations, domain proofs and worked calculations |
+| [`LeanSAFT/Pure/`](LeanSAFT/Pure/) | Pure original SAFT, soft-SAFT, PC-SAFT and SAFT-VR Mie equations, domain proofs and worked calculations |
+| [Original SAFT](Verification/Original/) | Two-branch coexistence for n-butane and ethanol with Chapman’s diameter and the Clapeyron ogSAFT convention |
 | [`Verification/Mie/`](Verification/Mie/) | Total pressure from the Helmholtz derivative, Barker–Henderson pressure error bounds and a ten-state comparison with Julia |
 | [Mie saturation](Verification/Mie/SATURATION.md) | Two-branch saturation pressure and densities for n-butane and ethanol with diameter error bounds |
 | [Mie Gibbs stability](Verification/Mie/STABILITY.md) | Global minima through η = 0.5 and certified lower pressure roots at extreme density for both fluids |
@@ -106,8 +107,8 @@ association, and mixture sums.
 | [`Execution/`](Execution/) | Formulas run at `Float` and `ℚ` and checked with `#guard`, via `lake test` |
 | [`Input/`](Input/) | JSON model inputs and the schema they are checked against |
 
-Each folder is its own Lean library. Any `.lean` file you add to one is
-compiled by `lake build`; `Execution/` is compiled by `lake test`.
+Run `lake build` for the default libraries, `lake test` for `Execution/`
+and `lake build Verification` for the optional numerical certificates.
 
 ## Input files
 
