@@ -103,7 +103,8 @@ and the correction in Eq. 33 gives $b_\lambda=x^\lambda(I_\lambda/2-9J_\lambda)$
 and coefficient $12muC(b_a-b_r)$ for first-order dispersion, where $C$
 is the Mie prefactor. The numerical coefficients are −0.10165 and
 −0.16163. The corresponding chain coefficients are −0.001757 and
-−0.007718. No full Gibbs limit is inferred from the chain theorem.
+−0.007718. The [full potential proof](UNBOUNDED.md) treats every term
+and bounds the sum of the two cubic coefficients over both diameter bands.
 The [finite stability proof](STABILITY.md) already refutes unrestricted
 minimality. Neither calculation establishes a physical high-density phase
 or an optimal cutoff.

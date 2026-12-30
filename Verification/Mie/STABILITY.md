@@ -12,6 +12,11 @@ pressure-root minimum in each high-density interval below.
 | n-Butane | 320 | [458336, 458338.2] | (0, 14000] | [25300, 25424] |
 | Ethanol (2B) | 310.5 | [15532.72, 15533.01] | (0, 22500] | [38000, 38800] |
 
+The [full potential limit](UNBOUNDED.md) further proves that the
+fixed-pressure potential is unbounded below as η approaches one.
+This concerns trial densities, without imposing the pressure equation
+along the limiting path. The finite lower roots proved here are local minima.
+
 The caps are explicit proof limits chosen for this calculation. They are
 neither maximal stability limits nor recommended universal cutoffs.
 The proof makes no classification of the intervening gaps. It allows ties
