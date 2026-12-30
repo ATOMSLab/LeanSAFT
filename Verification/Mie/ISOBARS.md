@@ -3,8 +3,10 @@
 We recover the main folds in Figures 3–4 of [Alsaifi et al. (2019)](https://doi.org/10.1021/acs.iecr.8b04656).
 There are additional branches in the calculation. In particular, Lean proves
 **exactly six distinct roots for n-octane at 100 K and 101325 Pa** over
-$0<\eta<1$, including the certified Barker–Henderson diameter uncertainty. The paper reports a maximum of five. We cannot
-reproduce that maximum under the conventions here.
+$0<\eta<1$, including the certified Barker–Henderson diameter uncertainty. The paper
+reports a maximum of five. Replacing only the first-order dispersion
+with [Eq. A.10 as printed](#testing-alsaifis-printed-eq-a10) gives
+**exactly seven** under the same conditions.
 
 ![Isobars and selected folds](isobars.png)
 
@@ -102,7 +104,7 @@ the conversion between packing fraction and density.
 | 1 | (0.115, 0.1158] | 0.115375280 |
 | 2 | (0.3424, 0.3436] | 0.342985759 |
 | 3 | (0.534, 0.535] | 0.534433347 |
-| 4 | (0.7902, 0.7908] | 0.790484137 |
+| 4 | (0.7902, 0.7908] | 0.790484136 |
 | 5 | (0.9788, 0.9812] | 0.979987471 |
 | 6 | (0.999479, 0.999481] | 0.999479677 |
 
@@ -155,7 +157,81 @@ This proof concerns a single isotherm and the specified model parameters.
 The diameter interval captures integration uncertainty. It does not
 capture uncertainty in fitted parameters or in the equation of state.
 
-### The two dense n-octane roots under term deletion
+### Testing Alsaifi's printed Eq. A.10
+
+For n-octane at 100 K and 101325 Pa, Lean proves **six** roots with
+Lafitte's weighting and **seven** when the additive first-order term is
+replaced by the expression printed in [Alsaifi et al. (2019)](https://doi.org/10.1021/acs.iecr.8b04656),
+Appendix A, p. K. Their discussion of Fig. 4 on p. E reports a maximum
+of five. This single change does not recover that result. We have no
+record of which formula or density limits their software used.
+
+Let $x=\sigma/d$, $a=\lambda_a$, $r=\lambda_r$. Write $S_l$ and $B_l$
+for A.14 and A.13 evaluated at exponent $l$ and divided by $\epsilon$.
+The two dimensionless first-order terms are
+
+$$
+\begin{aligned}
+a_{1,\mathrm{Lafitte}}/\epsilon
+  &= C[x^a(S_a+B_a)-x^r(S_r+B_r)],\\
+a_{1,\mathrm{A.10}}/\epsilon
+  &= C[x^a S_a+B_a-x^r S_r+B_r].
+\end{aligned}
+$$
+
+Both B terms in A.10 lie outside the powers of $x$. The final sign is
+positive. The exact change in residual Helmholtz energy per molecule
+in units of $k_B T$ is therefore
+$m\frac{\epsilon}{k_B T} C[(1-x^a)B_a+(1+x^r)B_r]$.
+We change only A.10 in A.9 before taking the pressure derivative.
+A.5 refers to contact functions whose full expressions are omitted
+from the appendix. We retain the existing contact implementation,
+including its radial moments. We also keep the second and third
+dispersion terms, Table 1 parameters, and diameter convention fixed.
+
+| Root | Certified A.10 packing interval | Numerical η, Lafitte | Numerical η, A.10 | Numerical c, A.10 (mol/m³) |
+|---:|---:|---:|---:|---:|
+| 1 | (0.1143, 0.1151] | 0.115375280 | 0.114696607 | 1587.249 |
+| 2 | (0.3691, 0.3708] | 0.342985759 | 0.369914002 | 5119.120 |
+| 3 | (0.4588, 0.4602] | 0.534433347 | 0.459479459 | 6358.588 |
+| 4 | (0.8035, 0.8043] | 0.790484136 | 0.803893278 | 11124.820 |
+| 5 | (0.9788, 0.9812] | 0.979987471 | 0.979987471 | 13561.730 |
+| 6 | (0.999479, 0.999481] | 0.999479677 | 0.999479677 | 13831.477 |
+| 7 | (0.99965, 0.99966] | — | 0.999652952 | 13833.874 |
+
+Numerical entries use the integrated diameter. Agreement at displayed
+precision in rows 5 and 6 does not establish exact equality. The last
+two A.10 roots are only about 2.40 mol/m³ apart. Lean proves uniqueness in all seven
+intervals for every diameter in the baseline band.
+Eight exclusions fill the remaining domain. This counts mathematical
+solutions of the extrapolated pressure equation. It makes no statement
+about stable phases.
+
+[AlsaifiA10.lean](AlsaifiA10.lean) reuses the verified coefficients
+from [PackingRoots.lean](PackingRoots.lean). In the notation above,
+the new term changes $A$ while $G$ and $W$ stay fixed. For the seventh
+crossing the checker verifies the denominator and log domain and
+uses the equivalent equation
+
+$$
+p-s^3\log\left(\frac{-G}{s^3 A}\right)=0.
+$$
+
+This avoids forming an extremely large exponential. Between the last
+bracket and the pole, the proof uses $\exp(u)\geq 1+u$ to obtain
+$W\geq p$, then checks $A>0$ and $pA+G>0$. It never evaluates the
+pressure at $\eta=1$.
+
+The theorems `compare_counts` and `compare_exact` compare the counts at
+each common diameter and at the exact integral, respectively. The
+generic interval proofs use standard Lean axioms. As for the baseline,
+the numerical certificates also use `native_decide`.
+[check_alsaifi_a10.py](check_alsaifi_a10.py) computes the printed sum
+directly using 86-digit arithmetic and a derivative of the unscaled
+energy. [alsaifi_a10.csv](alsaifi_a10.csv) includes all 21 sample
+brackets and endpoint residuals. Read very large exponents as strings.
+
+### The two dense n-octane roots under term deletion (Lafitte baseline)
 
 [IsobarScaled.lean](IsobarScaled.lean) proves `at_least_six` at 100 K,
 101325 Pa and d = 4.436007988880 Å. Each closed interval contains a
@@ -259,6 +335,7 @@ lake build Verification
 python -B Verification/Mie/bifurcation.py
 python -B Verification/Mie/check_isobars.py
 python -B Verification/Mie/check_packing_roots.py
+python -B Verification/Mie/check_alsaifi_a10.py
 python -B Verification/Mie/plot_isobars.py
 ```
 
@@ -266,5 +343,5 @@ The numerical scripts were run with Python 3.12, NumPy 2.4.6,
 SciPy 1.18.0, mpmath 1.3.0 and Matplotlib 3.11.1. The Python commands
 regenerate the CSV files and figures. The Lean build needs none of them.
 For just these certificates build `Verification.Mie.IsobarWindows`
-and `Verification.Mie.PackingRoots` together. The latter imports
-`Verification.Mie.IsobarScaled`.
+and `Verification.Mie.AlsaifiA10` together. The latter imports
+`Verification.Mie.PackingRoots` and its dependencies.

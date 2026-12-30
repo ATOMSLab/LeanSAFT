@@ -8,7 +8,7 @@ M = mp.mpf
 mp.mp.dps = 86
 
 
-def prepare(name, T, diameter=None):
+def prepare(name, T, diameter=None, *, printed_a10=False):
     m,s,e,r = map(lambda x: M(str(x)), PARAM[name][:4])
     u,C = e/T,r/(r-6)*(r/6)**(6/(r-6))
     alpha = C*(M(1)/3-1/(r-3))
@@ -26,19 +26,29 @@ def prepare(name, T, diameter=None):
         I = mp.quad(lambda t:t**(2-l),[1,x])
         J = mp.quad(lambda t:t**(2-l)*(t-1),[1,x])
         b = [polynomial(constants(row),1/l) for row in E]
-        def comp(z):
+        # Return the two unweighted terms for the printed A.10 control.
+        def separate(z):
             y = z*polynomial(b,z)
-            return x**l*(-(1-y/2)/(l-3)/(1-y)**3+
-                          ((1-z/2)*I-M("4.5")*z*(z+1)*J)/(1-z)**3)
-        return comp
-    A,Q,AA,AQ,QQ = map(radial,[M(6),r,M(12),6+r,2*r])
+            return (-(1-y/2)/(l-3)/(1-y)**3,
+                    ((1-z/2)*I-M("4.5")*z*(z+1)*J)/(1-z)**3)
+        def comp(z):
+            S,B = separate(z)
+            return x**l*(S+B)
+        return comp, separate
+    (A,sa),(Q,sr),(AA,_),(AQ,_),(QQ,_) = map(radial,[M(6),r,M(12),6+r,2*r])
     B1 = lambda z: A(z)-Q(z)
     B2 = lambda z: AA(z)-2*AQ(z)+QQ(z)
     K = lambda z: (1-z)**4/(1+4*z+4*z*z-4*z**3+z**4)
 
     def energy(z,b):
         w = z*x**3
-        d1 = 12*z*C*u*B1(z)
+        if printed_a10:
+            # Alsaifi et al., Appendix A.10. Only change additive a1.
+            S_a,B_a = sa(z)
+            S_r,B_r = sr(z)
+            d1 = 12*z*C*u*(x**6*S_a + B_a - x**r*S_r + B_r)
+        else:
+            d1 = 12*z*C*u*B1(z)
         d2 = 6*z*C**2*u**2*K(z)*B2(z)*(1+f1*w+f2*w**5+f3*w**8)
         d3 = -w*f4*mp.exp(w*(w*f6+f5))*u**3
         ar = m*((4*z-3*z*z)/(1-z)**2+b[1]*d1+b[2]*d2+b[3]*d3)
