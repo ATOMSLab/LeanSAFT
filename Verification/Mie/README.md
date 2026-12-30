@@ -10,6 +10,11 @@ For the extrapolation to η → 1, see the [full potential limit](UNBOUNDED.md)
 and the [general sign proof and methane and n-octane tests](SIGN.md).
 The negative divergence survives removal of the chain term.
 
+The [one-atmosphere bifurcation diagrams and root counts](ISOBARS.md)
+compare methane and n-octane with individual Helmholtz terms removed.
+The n-octane example includes six certified pressure roots below unit
+packing at 100 K with a fixed diameter.
+
 At 310.5 K and 17,917 mol/m³, the Julia engine gives **70,689,580.80 Pa**
 for ethanol. Substituting the saved high-precision reference diameter changes
 the calculated pressure by **−83.82 Pa**. Lean proves that the absolute change
