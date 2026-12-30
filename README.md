@@ -90,13 +90,20 @@ terms, so `simp`, `ring` and `positivity` work on it directly.
 Carnahan–Starling, the PC-SAFT segment diameter, the Mie prefactor, 2B
 association, and mixture sums.
 
+## Pure-fluid results
+
+The [certificate index](Verification/README.md) lists the pressures, temperatures,
+density domains and theorem entry points for all four families. The
+[earlier PC-SAFT and soft-SAFT proofs](Replay/) have a separate replay
+command. They retain their original definitions.
+
 ## Project layout
 
 | Folder | Contents |
 | --- | --- |
 | [`LeanSAFT/`](LeanSAFT/) | Core library: the scalar classes and the SAFT API map |
 | [`LeanSAFT/Pure/`](LeanSAFT/Pure/) | Pure original SAFT, soft-SAFT, PC-SAFT and SAFT-VR Mie equations, domain proofs and worked calculations |
-| [Original SAFT](Verification/Original/) | Two-branch coexistence for n-butane and ethanol with Chapman’s diameter and the Clapeyron ogSAFT convention |
+| [Original SAFT](Verification/Original/) | Coexistence and global Gibbs minima through the open packing domain for n-butane and ethanol with both diameter rules |
 | [`Verification/Mie/`](Verification/Mie/) | Total pressure from the Helmholtz derivative, Barker–Henderson pressure error bounds and a ten-state comparison with Julia |
 | [Mie saturation](Verification/Mie/SATURATION.md) | Two-branch saturation pressure and densities for n-butane and ethanol with diameter error bounds |
 | [Mie Gibbs stability](Verification/Mie/STABILITY.md) | Global minima through η = 0.5 and certified lower pressure roots at extreme density for both fluids |
