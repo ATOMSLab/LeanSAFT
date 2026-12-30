@@ -1,0 +1,76 @@
+MIE,methane,655,true,734680098223,734680098228,27111603442,27111603475,27063375189,27159831877
+MIE,methane,26194,true,58911161206458,58911161357249,348371494574565,348371496304120,345534675588964,351208306597671
+MIE,propane,346,true,763588836224,763588836328,33704496919,33704497957,32203228817,35205763764
+MIE,propane,13852,true,106265122341825,106265122606464,567486677567467,567486680571382,562366654308158,572605558058820
+MIE,n_butane,273,true,626749830362,626749830480,26969371403,26969372574,25360704290,28578037429
+MIE,n_butane,10909,true,75233426542360,75233426797725,456967782755281,456967785593392,452339148363261,461595355099052
+MIE,ethanol,448,true,588514560309,588514560958,790408731268,790408736533,778490739702,802327194426
+MIE,ethanol,17917,true,70689580096517,70689581505401,1185355023677515,1185355039578528,1153627889381811,1217074351703697
+MIE,decane,116,true,298064130491,298064130626,5663929753,5663931333,3786787221,7541073925
+MIE,decane,4652,true,13014994210533,13014994408362,191560076170995,191560078450962,188143766357785,194975509417097
+'MieCheck.Fluid.validated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Fluid.from_helmholtz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Fluid.pressure_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Fluid.pressure_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Fluid.pressure_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Fluid.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MieCheck.Examples.methane_low' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.methane_checked._native.native_decide.ax_1_1,
+ methane_low._native.native_decide.ax_1_1]
+'MieCheck.Examples.methane_dense' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.methane_checked._native.native_decide.ax_1_1,
+ methane_dense._native.native_decide.ax_1_1]
+'MieCheck.Examples.propane_low' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.propane_checked._native.native_decide.ax_1_1,
+ propane_low._native.native_decide.ax_1_1]
+'MieCheck.Examples.propane_dense' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.propane_checked._native.native_decide.ax_1_1,
+ propane_dense._native.native_decide.ax_1_1]
+'MieCheck.Examples.n_butane_low' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.n_butane_checked._native.native_decide.ax_1_1,
+ n_butane_low._native.native_decide.ax_1_1]
+'MieCheck.Examples.n_butane_dense' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.n_butane_checked._native.native_decide.ax_1_1,
+ n_butane_dense._native.native_decide.ax_1_1]
+'MieCheck.Examples.ethanol_low' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.ethanol_checked._native.native_decide.ax_1_1,
+ ethanol_low._native.native_decide.ax_1_1]
+'MieCheck.Examples.ethanol_dense' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.ethanol_checked._native.native_decide.ax_1_1,
+ ethanol_dense._native.native_decide.ax_1_1]
+'MieCheck.Examples.decane_low' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.decane_checked._native.native_decide.ax_1_1,
+ decane_low._native.native_decide.ax_1_1]
+'MieCheck.Examples.decane_dense' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Tight.decane_checked._native.native_decide.ax_1_1,
+ decane_dense._native.native_decide.ax_1_1]
+FLOAT,methane,655,4615390283482213100,4694558066082486797
+FLOAT,methane,26194,4615390283482213100,4723175732078002826
+FLOAT,propane,346,4615712876287521928,4694806390251478855
+FLOAT,propane,13852,4615712876287521928,4726903741136340492
+FLOAT,n_butane,273,4616133413755128256,4693630952141549175
+FLOAT,n_butane,10909,4616133413755128256,4724821239282933694
+FLOAT,ethanol,448,4614626126960599233,4693302513674965632
+FLOAT,ethanol,17917,4614626126960599233,4724516306948467368
+FLOAT,decane,116,4616749567741809775,4688864315236750987
+FLOAT,decane,4652,4616749567741809775,4713248982466758252

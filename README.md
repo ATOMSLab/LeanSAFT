@@ -90,18 +90,32 @@ terms, so `simp`, `ring` and `positivity` work on it directly.
 Carnahan–Starling, the PC-SAFT segment diameter, the Mie prefactor, 2B
 association, and mixture sums.
 
+## Pure-fluid results
+
+The [certificate index](Verification/README.md) lists the pressures, temperatures,
+density domains and theorem entry points for all four families. The
+[earlier PC-SAFT and soft-SAFT proofs](Replay/) have a separate replay
+command. They retain their original definitions.
+
 ## Project layout
 
 | Folder | Contents |
 | --- | --- |
 | [`LeanSAFT/`](LeanSAFT/) | Core library: the scalar classes and the SAFT API map |
+| [`LeanSAFT/Pure/`](LeanSAFT/Pure/) | Pure original SAFT, soft-SAFT, PC-SAFT and SAFT-VR Mie equations, domain proofs and worked calculations |
+| [Original SAFT](Verification/Original/) | Coexistence and global Gibbs minima through the open packing domain for n-butane and ethanol with both diameter rules |
+| [`Verification/Mie/`](Verification/Mie/) | Total pressure from the Helmholtz derivative, Barker–Henderson pressure error bounds and a ten-state comparison with Julia |
+| [Mie saturation](Verification/Mie/SATURATION.md) | Two-branch saturation pressure and densities for n-butane and ethanol with diameter error bounds |
+| [Mie Gibbs stability](Verification/Mie/STABILITY.md) | Global minima through η = 0.5 and certified lower pressure roots at extreme density for both fluids |
+| [Mie chain at high density](Verification/Mie/MECHANISM.md) | Contact bounds at the extra roots, the analytic chain limit and a 12-state comparison with Julia, Clapeyron and FeOS |
+| [Full Mie potential](Verification/Mie/UNBOUNDED.md) | Proof of unboundedness as packing approaches one, including all Helmholtz terms and the Barker–Henderson diameter bands |
 | [`PerturbationTheory/`](PerturbationTheory/) | Wertheim and Barker–Henderson perturbation theory |
 | [`ThermoDerivatives/`](ThermoDerivatives/) | Properties from derivatives of the Helmholtz free energy |
 | [`Execution/`](Execution/) | Formulas run at `Float` and `ℚ` and checked with `#guard`, via `lake test` |
 | [`Input/`](Input/) | JSON model inputs and the schema they are checked against |
 
-Each folder is its own Lean library. Any `.lean` file you add to one is
-compiled by `lake build`; `Execution/` is compiled by `lake test`.
+Run `lake build` for the default libraries, `lake test` for `Execution/`
+and `lake build Verification` for the optional numerical certificates.
 
 ## Input files
 
